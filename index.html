@@ -742,10 +742,10 @@
 
   // polarity recommendation per electrode class, by language
   const polarityByClass = {
-    rutile:       { pt: 'CA / CC±', en: 'AC / DC±', es: 'CA / CC±' },
-    lowHydrogen:  { pt: 'CC+',      en: 'DC+',      es: 'CC+' },
-    cellulosic:   { pt: 'CC+',      en: 'DC+',      es: 'CC+' },
-    ironOxide:    { pt: 'CA / CC+', en: 'AC / DC+', es: 'CA / CC+' }
+    rutile:       { pt: 'CA / CC±', en: 'AC / DC±', es: 'CA / CC±', fr: 'CA / CC±' },
+    lowHydrogen:  { pt: 'CC+',      en: 'DC+',      es: 'CC+',      fr: 'CC+' },
+    cellulosic:   { pt: 'CC+',      en: 'DC+',      es: 'CC+',      fr: 'CC+' },
+    ironOxide:    { pt: 'CA / CC+', en: 'AC / DC+', es: 'CA / CC+', fr: 'CA / CC+' }
   };
 
   // ---------- i18n dictionary ----------
@@ -947,6 +947,72 @@
         <li>Fichas técnicas de fabricantes de electrodos revestidos clasificados por la AWS (p. ej., ESAB, Lincoln Electric, Böhler).</li>
       `,
       theoryDisclaimer: 'Solo como referencia educativa — no sustituye una Especificación de Procedimiento de Soldadura (WPS) calificada ni la ficha técnica del fabricante del electrodo.'
+    },
+    fr: {
+      eyebrow: 'SMAW · Électrode Enrobée',
+      h1: 'Calculatrice de <span>Courant</span>',
+      subtitle: 'Estimez le courant de soudage à partir du diamètre de l\'électrode, de la classe AWS et de la position. Valeurs de référence — affinez toujours le réglage en observant le bain de fusion.',
+      panelInputs: 'Paramètres',
+      panelResult: 'Résultat',
+      labelDiameter: 'Diamètre de l\'électrode',
+      labelClass: 'Classe AWS / enrobage',
+      optRutile: 'E6013 — Rutile (K≈28)',
+      optLowHydrogen: 'E7018 — Basique / bas hydrogène (K≈35)',
+      optCellulosic: 'E6010 — Cellulosique (K≈30)',
+      optIronOxide: 'E6027 — Oxyde de fer (K≈32)',
+      labelPosition: 'Position de soudage',
+      posFlat: 'À plat',
+      posHorizontal: 'Horizontale',
+      posVertical: 'Verticale',
+      posOverhead: 'Au plafond',
+      labelThickness: 'Épaisseur de la tôle (mm) — facultatif',
+      hintThickness: 'Utilisé uniquement comme vérification de compatibilité avec le diamètre choisi.',
+      labelCurrent: 'Courant recommandé',
+      labelRange: 'Plage de travail :',
+      labelVoltage: 'Tension d\'arc',
+      labelPolarity: 'Polarité',
+      labelK: 'Constante K',
+      tipLabel: 'Astuce :',
+      tipText: 'affinez le réglage en observant les projections, la forme du cordon et la pénétration sur les premiers centimètres de soudure.',
+      footerLeft: 'Valeurs estimées — vérifiez toujours la plage indiquée sur l\'emballage de l\'électrode',
+      footerRight: 'facteur de position',
+      placeholderThickness: 'ex. : 6',
+      warnThin: (t,d) => `<b>Risque de perçage :</b> tôle fine (${t} mm) pour une électrode de ${d} mm. Réduisez le diamètre de l'électrode ou le courant avant de souder.`,
+      warnThick: (t,d) => `<b>Pénétration insuffisante :</b> tôle épaisse (${t} mm) pour cette électrode. Utilisez un chanfrein et plusieurs passes pour garantir une fusion complète.`,
+      okThickness: (t,d) => `<b>Compatible :</b> une épaisseur de ${t} mm est adaptée à une électrode de ${d} mm dans cette position.`,
+      decimalSeparator: ',',
+      pageTitle: 'Calculatrice de courant pour électrode enrobée',
+      gaugeAriaLabel: (v) => `${v} sur 450 ampères`,
+      theorySummary: 'Fondements théoriques et références',
+      theoryIntro: 'Cette calculatrice applique une relation empirique de densité de courant largement utilisée dans la pratique de l\'ingénierie du soudage et l\'élaboration de procédures. Les sections ci-dessous résument le raisonnement physique et citent les références standard à l\'origine de chaque paramètre.',
+      theoryHeatTitle: 'Puissance de l\'arc et apport thermique',
+      theoryHeatBody: 'La puissance de l\'arc suit la loi de Joule, <code>P = V × I</code>. En ingénierie du soudage, cela s\'exprime comme l\'apport thermique (heat input) — l\'énergie délivrée par unité de longueur de soudure : <code>HI = (η · V · I · 60) / (1000 · v)</code>, où HI est en kJ/mm, V la tension d\'arc, I le courant de soudage, v la vitesse d\'avance (mm/min), et η le rendement thermique de l\'arc (≈ 0,75–0,85 pour le SMAW, selon le Welding Handbook de l\'AWS). Le courant est donc le levier dominant pour contrôler la fusion, la pénétration et la vitesse de refroidissement du cordon et de la zone affectée thermiquement.',
+      theoryKTitle: 'Pourquoi le courant évolue avec le diamètre de l\'électrode',
+      theoryKBody: 'Pour un type donné d\'électrode enrobée, le courant maximal que l\'enrobage peut supporter avant de surchauffer et de se désagréger évolue à peu près avec la section transversale de l\'électrode, corrélée au diamètre. C\'est pourquoi les fabricants et les handbooks de soudage expriment l\'ampérage recommandé comme une densité de courant par millimètre de diamètre d\'électrode, <code>I ≈ K · Ø</code>, K dépendant de la chimie de l\'enrobage. Les valeurs de K utilisées ici sont des points médians représentatifs, tirés de fiches techniques d\'électrodes classées AWS et de tableaux du Welding Handbook ; vérifiez toujours la fiche technique de la marque d\'électrode spécifique et la Spécification de Procédure de Soudage (WPS) qualifiée.',
+      theoryTableCaption: 'Densité de courant typique par type d\'enrobage',
+      theoryTableColCoating: 'Enrobage / Classe AWS',
+      theoryTableColDensity: 'Densité de courant (K, A/mm)',
+      theoryTableColRationale: 'Justification métallurgique',
+      theoryTableRows: `
+        <tr><td>Rutile (E6013)</td><td>K ≈ 28</td><td>Laitier à solidification rapide et faible résistance ; la densité plus faible limite les projections et évite la surchauffe de l'enrobage ; privilégié pour les tôles fines et le travail toutes positions.</td></tr>
+        <tr><td>Bas hydrogène / basique (E7018)</td><td>K ≈ 35</td><td>L'enrobage basique dense (CaCO₃-CaF₂) tolère un courant plus élevé, produisant le bain fluide et le métal déposé à bas hydrogène nécessaires pour les aciers à plus haute résistance sensibles à la fissuration.</td></tr>
+        <tr><td>Cellulosique (E6010)</td><td>K ≈ 30</td><td>La forte teneur en cellulose génère un arc puissant et fortement pénétrant à courant modéré, traditionnellement utilisé pour les passes de fond sur pipelines.</td></tr>
+        <tr><td>Oxyde de fer (E6027)</td><td>K ≈ 32</td><td>L'enrobage à poudre de fer augmente le rendement de dépôt, permettant une vitesse d'avance plus élevée en soudure d'angle à plat et en horizontale.</td></tr>
+      `,
+      theoryPositionTitle: 'Facteur de position',
+      theoryPositionBody: 'Le soudage hors position (verticale, au plafond) réduit la capacité du soudeur à maintenir un bain large et fluide contre la gravité. La pratique des procédures de soudage (selon AWS D1.1 et API 1104) recommande donc un courant plus faible hors de la position à plat — typiquement 5 à 15 % pour l\'horizontale/verticale et jusqu\'à 15–20 % pour le plafond — que cette calculatrice applique comme un multiplicateur sur la valeur de base de la position à plat.',
+      theoryThicknessTitle: 'Compatibilité avec l\'épaisseur de la tôle',
+      theoryThicknessBody: 'La vérification du risque de perçage compare l\'épaisseur de la tôle au diamètre de l\'électrode à l\'aide d\'une heuristique de 0,8× : en dessous de ce rapport, l\'apport thermique par unité de volume de métal de base dépasse ce qu\'une section fine peut dissiper, avec risque de perçage. Au-delà d\'environ 4× le diamètre, la fusion en une seule passe devient incomplète et un chanfrein avec plusieurs passes est nécessaire pour une pénétration complète. Ces rapports sont des règles empiriques simplifiées, qui ne remplacent pas une WPS qualifiée.',
+      theoryRefsTitle: 'Références',
+      theoryRefsList: `
+        <li>American Welding Society, <em>AWS D1.1/D1.1M Structural Welding Code — Steel</em>.</li>
+        <li>American Welding Society, <em>Welding Handbook</em>, 9e éd., Vol. 2 : Welding Processes.</li>
+        <li>Lincoln Electric, <em>The Procedure Handbook of Arc Welding</em>.</li>
+        <li>Cary, H. B. &amp; Helzer, S. C., <em>Modern Welding Technology</em>, 6e éd., Pearson.</li>
+        <li>API 1104, <em>Welding of Pipelines and Related Facilities</em>.</li>
+        <li>Fiches techniques des fabricants d'électrodes enrobées classées AWS (par ex. ESAB, Lincoln Electric, Böhler).</li>
+      `,
+      theoryDisclaimer: 'Référence éducative uniquement — ne remplace pas une Spécification de Procédure de Soudage (WPS) qualifiée ni la fiche technique du fabricant de l\'électrode.'
     }
   };
 
