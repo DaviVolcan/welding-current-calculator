@@ -742,10 +742,10 @@
 
   // polarity recommendation per electrode class, by language
   const polarityByClass = {
-    rutile:       { pt: 'CA / CC±', en: 'AC / DC±' },
-    lowHydrogen:  { pt: 'CC+',      en: 'DC+' },
-    cellulosic:   { pt: 'CC+',      en: 'DC+' },
-    ironOxide:    { pt: 'CA / CC+', en: 'AC / DC+' }
+    rutile:       { pt: 'CA / CC±', en: 'AC / DC±', es: 'CA / CC±' },
+    lowHydrogen:  { pt: 'CC+',      en: 'DC+',      es: 'CC+' },
+    cellulosic:   { pt: 'CC+',      en: 'DC+',      es: 'CC+' },
+    ironOxide:    { pt: 'CA / CC+', en: 'AC / DC+', es: 'CA / CC+' }
   };
 
   // ---------- i18n dictionary ----------
@@ -881,6 +881,72 @@
         <li>Manufacturer technical data sheets for AWS-classified covered electrodes (e.g., ESAB, Lincoln Electric, Böhler).</li>
       `,
       theoryDisclaimer: 'Educational reference only — not a substitute for a qualified Welding Procedure Specification (WPS) or the electrode manufacturer\'s data sheet.'
+    },
+    es: {
+      eyebrow: 'SMAW · Electrodo Revestido',
+      h1: 'Calculadora de <span>Corriente</span>',
+      subtitle: 'Estime la corriente de soldadura a partir del diámetro del electrodo, la clase AWS y la posición. Valores de referencia — siempre ajuste observando el baño de fusión.',
+      panelInputs: 'Parámetros',
+      panelResult: 'Resultado',
+      labelDiameter: 'Diámetro del electrodo',
+      labelClass: 'Clase AWS / revestimiento',
+      optRutile: 'E6013 — Rutilo (K≈28)',
+      optLowHydrogen: 'E7018 — Bajo hidrógeno (K≈35)',
+      optCellulosic: 'E6010 — Celulósico (K≈30)',
+      optIronOxide: 'E6027 — Óxido de hierro (K≈32)',
+      labelPosition: 'Posición de soldadura',
+      posFlat: 'Plana',
+      posHorizontal: 'Horizontal',
+      posVertical: 'Vertical',
+      posOverhead: 'Sobre cabeza',
+      labelThickness: 'Espesor de la chapa (mm) — opcional',
+      hintThickness: 'Se usa solo como verificación de compatibilidad con el diámetro elegido.',
+      labelCurrent: 'Corriente recomendada',
+      labelRange: 'Rango de trabajo:',
+      labelVoltage: 'Tensión de arco',
+      labelPolarity: 'Polaridad',
+      labelK: 'Constante K',
+      tipLabel: 'Consejo:',
+      tipText: 'ajuste con precisión observando las salpicaduras, la forma del cordón y la penetración en los primeros centímetros de soldadura.',
+      footerLeft: 'Valores estimados — verifique siempre el rango impreso en el empaque del electrodo',
+      footerRight: 'factor de posición',
+      placeholderThickness: 'ej: 6',
+      warnThin: (t,d) => `<b>Riesgo de perforación:</b> chapa fina (${t} mm) para un electrodo de ${d} mm. Reduzca el diámetro del electrodo o la corriente antes de soldar.`,
+      warnThick: (t,d) => `<b>Penetración insuficiente:</b> chapa gruesa (${t} mm) para este electrodo. Use bisel y varias pasadas para garantizar la fusión completa.`,
+      okThickness: (t,d) => `<b>Compatible:</b> un espesor de ${t} mm es adecuado para un electrodo de ${d} mm en esta posición.`,
+      decimalSeparator: ',',
+      pageTitle: 'Calculadora de Corriente para Electrodo Revestido',
+      gaugeAriaLabel: (v) => `${v} de 450 amperios`,
+      theorySummary: 'Fundamento teórico y referencias',
+      theoryIntro: 'Esta calculadora aplica una relación empírica de densidad de corriente ampliamente utilizada en la práctica de la ingeniería de soldadura y en el desarrollo de procedimientos. Las secciones siguientes resumen el razonamiento físico y citan las referencias estándar detrás de cada parámetro.',
+      theoryHeatTitle: 'Potencia del arco y aporte térmico',
+      theoryHeatBody: 'La potencia del arco sigue la ley de Joule, <code>P = V × I</code>. En la ingeniería de soldadura esto se expresa como aporte térmico (heat input) — la energía entregada por unidad de longitud de cordón: <code>HI = (η · V · I · 60) / (1000 · v)</code>, donde HI está en kJ/mm, V es la tensión de arco, I es la corriente de soldadura, v es la velocidad de avance (mm/min), y η es la eficiencia térmica del arco (≈ 0,75–0,85 para SMAW, según el Welding Handbook de la AWS). La corriente es, por lo tanto, la principal palanca para controlar la fusión, la penetración y la velocidad de enfriamiento del cordón y de la zona afectada por el calor.',
+      theoryKTitle: 'Por qué la corriente escala con el diámetro del electrodo',
+      theoryKBody: 'Para un tipo dado de electrodo revestido, la corriente máxima que el revestimiento soporta antes de sobrecalentarse y desintegrarse escala aproximadamente con el área de la sección transversal del electrodo, que se correlaciona con el diámetro. Por eso los fabricantes y los handbooks de soldadura expresan el amperaje recomendado como una densidad de corriente por milímetro de diámetro del electrodo, <code>I ≈ K · Ø</code>, donde K depende de la química del revestimiento. Los valores de K usados aquí son puntos medios representativos, extraídos de fichas técnicas de electrodos clasificados por la AWS y de tablas del Welding Handbook; verifique siempre la ficha técnica de la marca específica del electrodo y la Especificación de Procedimiento de Soldadura (WPS) calificada.',
+      theoryTableCaption: 'Densidad de corriente típica por tipo de revestimiento',
+      theoryTableColCoating: 'Revestimiento / Clase AWS',
+      theoryTableColDensity: 'Densidad de corriente (K, A/mm)',
+      theoryTableColRationale: 'Justificación metalúrgica',
+      theoryTableRows: `
+        <tr><td>Rutilo (E6013)</td><td>K ≈ 28</td><td>Escoria de solidificación rápida y baja resistencia; la menor densidad limita las salpicaduras y evita el sobrecalentamiento del revestimiento; preferido para chapas finas y soldadura en todas las posiciones.</td></tr>
+        <tr><td>Bajo hidrógeno / básico (E7018)</td><td>K ≈ 35</td><td>El revestimiento básico denso (CaCO₃-CaF₂) tolera corrientes más altas, produciendo el baño fluido y el metal de soldadura de bajo hidrógeno necesarios para aceros de mayor resistencia sensibles al agrietamiento.</td></tr>
+        <tr><td>Celulósico (E6010)</td><td>K ≈ 30</td><td>El alto contenido de celulosa genera un arco enérgico y de penetración profunda a corriente moderada, tradicionalmente usado en pasadas de raíz en oleoductos.</td></tr>
+        <tr><td>Óxido de hierro (E6027)</td><td>K ≈ 32</td><td>El revestimiento con polvo de hierro aumenta la eficiencia de depósito, permitiendo mayor velocidad de avance en soldadura de filete en posición plana y horizontal.</td></tr>
+      `,
+      theoryPositionTitle: 'Factor de posición',
+      theoryPositionBody: 'La soldadura fuera de posición (vertical, sobre cabeza) reduce la capacidad del soldador para sostener un baño grande y fluido contra la gravedad. La práctica de los procedimientos de soldadura (según AWS D1.1 y API 1104) recomienda, por lo tanto, una corriente menor fuera de la posición plana — típicamente 5–15% para horizontal/vertical y hasta 15–20% para sobre cabeza — que esta calculadora aplica como un multiplicador sobre el valor base de la posición plana.',
+      theoryThicknessTitle: 'Compatibilidad con el espesor de la chapa',
+      theoryThicknessBody: 'La verificación de riesgo de perforación compara el espesor de la chapa con el diámetro del electrodo usando una heurística de 0,8×: por debajo de esa razón, el aporte térmico por unidad de volumen del metal base excede lo que una sección fina puede disipar, con riesgo de perforación. Por encima de aproximadamente 4× el diámetro, la fusión en una sola pasada se vuelve incompleta y se necesita un bisel con varias pasadas para lograr la penetración total. Estas razones son reglas prácticas simplificadas, no sustituyen una WPS calificada.',
+      theoryRefsTitle: 'Referencias',
+      theoryRefsList: `
+        <li>American Welding Society, <em>AWS D1.1/D1.1M Structural Welding Code — Steel</em>.</li>
+        <li>American Welding Society, <em>Welding Handbook</em>, 9.ª ed., Vol. 2: Welding Processes.</li>
+        <li>Lincoln Electric, <em>The Procedure Handbook of Arc Welding</em>.</li>
+        <li>Cary, H. B. &amp; Helzer, S. C., <em>Modern Welding Technology</em>, 6.ª ed., Pearson.</li>
+        <li>API 1104, <em>Welding of Pipelines and Related Facilities</em>.</li>
+        <li>Fichas técnicas de fabricantes de electrodos revestidos clasificados por la AWS (p. ej., ESAB, Lincoln Electric, Böhler).</li>
+      `,
+      theoryDisclaimer: 'Solo como referencia educativa — no sustituye una Especificación de Procedimiento de Soldadura (WPS) calificada ni la ficha técnica del fabricante del electrodo.'
     }
   };
 
