@@ -742,10 +742,10 @@
 
   // polarity recommendation per electrode class, by language
   const polarityByClass = {
-    rutile:       { pt: 'CA / CC±', en: 'AC / DC±', es: 'CA / CC±', fr: 'CA / CC±' },
-    lowHydrogen:  { pt: 'CC+',      en: 'DC+',      es: 'CC+',      fr: 'CC+' },
-    cellulosic:   { pt: 'CC+',      en: 'DC+',      es: 'CC+',      fr: 'CC+' },
-    ironOxide:    { pt: 'CA / CC+', en: 'AC / DC+', es: 'CA / CC+', fr: 'CA / CC+' }
+    rutile:       { pt: 'CA / CC±', en: 'AC / DC±', es: 'CA / CC±', fr: 'CA / CC±', de: 'WS / GS±' },
+    lowHydrogen:  { pt: 'CC+',      en: 'DC+',      es: 'CC+',      fr: 'CC+',      de: 'GS+' },
+    cellulosic:   { pt: 'CC+',      en: 'DC+',      es: 'CC+',      fr: 'CC+',      de: 'GS+' },
+    ironOxide:    { pt: 'CA / CC+', en: 'AC / DC+', es: 'CA / CC+', fr: 'CA / CC+', de: 'WS / GS+' }
   };
 
   // ---------- i18n dictionary ----------
@@ -1013,6 +1013,72 @@
         <li>Fiches techniques des fabricants d'électrodes enrobées classées AWS (par ex. ESAB, Lincoln Electric, Böhler).</li>
       `,
       theoryDisclaimer: 'Référence éducative uniquement — ne remplace pas une Spécification de Procédure de Soudage (WPS) qualifiée ni la fiche technique du fabricant de l\'électrode.'
+    },
+    de: {
+      eyebrow: 'SMAW · Stabelektrode',
+      h1: '<span>Schweißstrom</span>rechner',
+      subtitle: 'Schätzen Sie den Schweißstrom anhand von Elektrodendurchmesser, AWS-Klasse und Schweißposition. Richtwerte — immer durch Beobachtung des Schmelzbads feinabstimmen.',
+      panelInputs: 'Parameter',
+      panelResult: 'Ergebnis',
+      labelDiameter: 'Elektrodendurchmesser',
+      labelClass: 'AWS-Klasse / Umhüllung',
+      optRutile: 'E6013 — Rutil (K≈28)',
+      optLowHydrogen: 'E7018 — Basisch / wasserstoffarm (K≈35)',
+      optCellulosic: 'E6010 — Zellulose (K≈30)',
+      optIronOxide: 'E6027 — Eisenoxid (K≈32)',
+      labelPosition: 'Schweißposition',
+      posFlat: 'Wannenlage',
+      posHorizontal: 'Horizontal',
+      posVertical: 'Vertikal',
+      posOverhead: 'Überkopf',
+      labelThickness: 'Blechdicke (mm) — optional',
+      hintThickness: 'Wird nur als Kompatibilitätsprüfung mit dem gewählten Durchmesser verwendet.',
+      labelCurrent: 'Empfohlene Stromstärke',
+      labelRange: 'Arbeitsbereich:',
+      labelVoltage: 'Lichtbogenspannung',
+      labelPolarity: 'Polarität',
+      labelK: 'K-Konstante',
+      tipLabel: 'Tipp:',
+      tipText: 'feinabstimmen durch Beobachtung von Spritzern, Nahtform und Einbrand in den ersten Zentimetern der Schweißnaht.',
+      footerLeft: 'Geschätzte Werte — immer den auf der Elektrodenverpackung angegebenen Bereich prüfen',
+      footerRight: 'Positionsfaktor',
+      placeholderThickness: 'z. B. 6',
+      warnThin: (t,d) => `<b>Durchbrennrisiko:</b> dünnes Blech (${t} mm) für eine Elektrode mit ${d} mm. Verringern Sie den Elektrodendurchmesser oder die Stromstärke vor dem Schweißen.`,
+      warnThick: (t,d) => `<b>Unzureichender Einbrand:</b> dickes Blech (${t} mm) für diese Elektrode. Verwenden Sie eine Fase und mehrere Lagen, um vollständige Durchschweißung sicherzustellen.`,
+      okThickness: (t,d) => `<b>Kompatibel:</b> Eine Dicke von ${t} mm ist für eine ${d}-mm-Elektrode in dieser Position geeignet.`,
+      decimalSeparator: ',',
+      pageTitle: 'Schweißstromrechner für Stabelektroden',
+      gaugeAriaLabel: (v) => `${v} von 450 Ampere`,
+      theorySummary: 'Theoretische Grundlagen & Referenzen',
+      theoryIntro: 'Dieser Rechner verwendet eine empirische Stromdichte-Beziehung, die in der schweißtechnischen Praxis und bei der Verfahrensentwicklung weit verbreitet ist. Die folgenden Abschnitte fassen die physikalische Begründung zusammen und nennen die Standardreferenzen hinter jedem Parameter.',
+      theoryHeatTitle: 'Lichtbogenleistung und Wärmeeintrag',
+      theoryHeatBody: 'Die Lichtbogenleistung folgt dem Joule\'schen Gesetz, <code>P = V × I</code>. In der Schweißtechnik wird dies als Wärmeeintrag (heat input) ausgedrückt — die pro Längeneinheit der Naht zugeführte Energie: <code>HI = (η · V · I · 60) / (1000 · v)</code>, wobei HI in kJ/mm, V die Lichtbogenspannung, I der Schweißstrom, v die Schweißgeschwindigkeit (mm/min) und η der thermische Wirkungsgrad des Lichtbogens ist (≈ 0,75–0,85 für SMAW, gemäß dem AWS Welding Handbook). Der Strom ist daher der dominierende Hebel zur Steuerung von Aufschmelzung, Einbrand und Abkühlgeschwindigkeit von Schweißnaht und Wärmeeinflusszone.',
+      theoryKTitle: 'Warum der Strom mit dem Elektrodendurchmesser skaliert',
+      theoryKBody: 'Für einen gegebenen Stabelektrodentyp skaliert der maximale Strom, den die Umhüllung tragen kann, bevor sie überhitzt und zerfällt, ungefähr mit der Querschnittsfläche der Elektrode, die mit dem Durchmesser korreliert. Deshalb drücken Hersteller und Schweiß-Handbücher die empfohlene Stromstärke als Stromdichte pro Millimeter Elektrodendurchmesser aus, <code>I ≈ K · Ø</code>, wobei K von der Chemie der Umhüllung abhängt. Die hier verwendeten K-Werte sind repräsentative Mittelwerte aus AWS-klassifizierten Elektroden-Datenblättern und Tabellen des Welding Handbook; immer mit dem Datenblatt der jeweiligen Elektrodenmarke und der qualifizierten Schweißverfahrensspezifikation (WPS) abgleichen.',
+      theoryTableCaption: 'Typische Stromdichte nach Umhüllungstyp',
+      theoryTableColCoating: 'Umhüllung / AWS-Klasse',
+      theoryTableColDensity: 'Stromdichte (K, A/mm)',
+      theoryTableColRationale: 'Metallurgische Begründung',
+      theoryTableRows: `
+        <tr><td>Rutil (E6013)</td><td>K ≈ 28</td><td>Schnell erstarrende Schlacke mit geringer Festigkeit; geringere Stromdichte begrenzt Spritzer und verhindert Überhitzung der Umhüllung; bevorzugt für dünne Bleche und Arbeiten in allen Positionen.</td></tr>
+        <tr><td>Basisch / wasserstoffarm (E7018)</td><td>K ≈ 35</td><td>Die dichte basische Umhüllung (CaCO₃-CaF₂) verträgt höhere Stromstärken und erzeugt das fließfähige Schmelzbad sowie wasserstoffarmes Schweißgut, das für rissempfindliche, höherfeste Stähle erforderlich ist.</td></tr>
+        <tr><td>Zellulose (E6010)</td><td>K ≈ 30</td><td>Der hohe Zellulosegehalt erzeugt bei moderater Stromstärke einen kräftigen, tief einbrennenden Lichtbogen, traditionell für Wurzellagen im Rohrleitungsbau verwendet.</td></tr>
+        <tr><td>Eisenoxid (E6027)</td><td>K ≈ 32</td><td>Die Eisenpulver-Umhüllung erhöht den Abschmelzwirkungsgrad und ermöglicht höhere Schweißgeschwindigkeiten bei Kehlnähten in Wannenlage und horizontal.</td></tr>
+      `,
+      theoryPositionTitle: 'Positionsfaktor',
+      theoryPositionBody: 'Schweißen außerhalb der Wannenlage (steigend/fallend, Überkopf) verringert die Fähigkeit des Schweißers, ein großes, flüssiges Schmelzbad gegen die Schwerkraft zu halten. Die Schweißverfahrenspraxis (gemäß AWS D1.1 und API 1104) verlangt daher außerhalb der Wannenlage einen geringeren Strom — typischerweise 5–15 % für horizontal/vertikal und bis zu 15–20 % für Überkopf —, den dieser Rechner als Multiplikator auf den Basiswert der Wannenlage anwendet.',
+      theoryThicknessTitle: 'Kompatibilität mit der Blechdicke',
+      theoryThicknessBody: 'Die Durchbrennprüfung vergleicht die Blechdicke mit dem Elektrodendurchmesser anhand einer 0,8×-Heuristik: Unterhalb dieses Verhältnisses übersteigt der Wärmeeintrag pro Volumeneinheit des Grundwerkstoffs das, was ein dünner Querschnitt ableiten kann, was zu Durchbrennen führen kann. Oberhalb von etwa dem 4-fachen Durchmesser wird die einlagige Durchschweißung unvollständig, sodass eine Fase mit mehreren Lagen für vollständigen Einbrand erforderlich ist. Diese Verhältnisse sind vereinfachte Faustregeln und ersetzen keine qualifizierte WPS.',
+      theoryRefsTitle: 'Referenzen',
+      theoryRefsList: `
+        <li>American Welding Society, <em>AWS D1.1/D1.1M Structural Welding Code — Steel</em>.</li>
+        <li>American Welding Society, <em>Welding Handbook</em>, 9. Aufl., Bd. 2: Welding Processes.</li>
+        <li>Lincoln Electric, <em>The Procedure Handbook of Arc Welding</em>.</li>
+        <li>Cary, H. B. &amp; Helzer, S. C., <em>Modern Welding Technology</em>, 6. Aufl., Pearson.</li>
+        <li>API 1104, <em>Welding of Pipelines and Related Facilities</em>.</li>
+        <li>Technische Datenblätter der Hersteller für AWS-klassifizierte Stabelektroden (z. B. ESAB, Lincoln Electric, Böhler).</li>
+      `,
+      theoryDisclaimer: 'Nur zu Bildungszwecken — kein Ersatz für eine qualifizierte Schweißverfahrensspezifikation (WPS) oder das Datenblatt des Elektrodenherstellers.'
     }
   };
 
