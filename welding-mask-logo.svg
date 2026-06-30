@@ -1,0 +1,42 @@
+<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img">
+<title>Logo animado - máscara de solda com arco elétrico</title>
+<defs>
+<radialGradient id="wm-arcGlow" cx="50%" cy="50%" r="50%">
+<stop offset="0%" stop-color="#ffffff"/>
+<stop offset="30%" stop-color="#ffd9a0"/>
+<stop offset="62%" stop-color="#ff8c00" stop-opacity="0.6"/>
+<stop offset="100%" stop-color="#ff8c00" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="wm-shell" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#3a3c40"/>
+<stop offset="50%" stop-color="#1c1d1f"/>
+<stop offset="100%" stop-color="#0a0a0b"/>
+</linearGradient>
+<linearGradient id="wm-glass" x1="0%" y1="0%" x2="0%" y2="100%">
+<stop offset="0%" stop-color="#140d05"/>
+<stop offset="100%" stop-color="#040302"/>
+</linearGradient>
+<clipPath id="wm-lensClip">
+<rect x="21" y="13" width="22" height="19" rx="5"/>
+</clipPath>
+</defs>
+<style>
+@keyframes wmArc{0%{opacity:.25}6%{opacity:1}11%{opacity:.4}17%{opacity:.95}24%{opacity:.3}33%{opacity:.85}41%{opacity:.2}50%{opacity:1}58%{opacity:.35}67%{opacity:.8}75%{opacity:.2}85%{opacity:.6}100%{opacity:.25}}
+@keyframes wmBolt{0%{opacity:0}4%{opacity:1}9%{opacity:0}14%{opacity:1}20%{opacity:0}45%{opacity:1}50%{opacity:0}55%{opacity:1}62%{opacity:0}100%{opacity:0}}
+@keyframes wmHalo{0%{opacity:.08}30%{opacity:.25}55%{opacity:.05}80%{opacity:.22}100%{opacity:.08}}
+.wm-flare{transform-box:fill-box;transform-origin:center;animation:wmArc 1.6s steps(1,end) infinite;}
+.wm-halo{animation:wmHalo 2.2s ease-in-out infinite;}
+.wm-bolt{animation:wmBolt .7s steps(1,end) infinite;}
+.wm-boltcore{animation:wmBolt .55s steps(1,end) infinite .05s;}
+</style>
+<path d="M14,11 C14,5 24,2 32,2 C40,2 50,5 50,11 L51,40 C51,46 42,51 32,53 C22,51 13,46 13,40 Z" fill="url(#wm-shell)" stroke="#000000" stroke-width="1"/>
+<circle cx="50" cy="26" r="3.4" fill="#1a1b1d" stroke="#55585c" stroke-width="1"/>
+<rect x="19" y="11" width="26" height="22" rx="6" fill="none" stroke="#55585c" stroke-width="2.2"/>
+<g clip-path="url(#wm-lensClip)">
+<rect x="21" y="13" width="22" height="19" fill="url(#wm-glass)"/>
+<circle class="wm-halo" cx="32" cy="22" r="13" fill="#ff8c00" opacity="0.15"/>
+<circle class="wm-flare" cx="32" cy="22" r="9" fill="url(#wm-arcGlow)"/>
+<polyline class="wm-bolt" points="30,14 35,20 29,22 34,29 28,32 33,38" fill="none" stroke="#ffd9a0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline class="wm-boltcore" points="30,14 35,20 29,22 34,29 28,32 33,38" fill="none" stroke="#ffffff" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>
