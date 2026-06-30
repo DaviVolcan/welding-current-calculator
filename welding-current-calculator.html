@@ -11,8 +11,8 @@
     --steel-900:#15171a;
     --steel-800:#1d2024;
     --steel-700:#2a2e33;
-    --steel-600:#3d4248;
-    --steel-400:#7a8088;
+    --steel-600:#5c626a;
+    --steel-400:#8c929a;
     --steel-200:#c7cbd0;
     --plate:#0f1113;
     --arc:#ff8c2e;
@@ -382,6 +382,127 @@
     flex-wrap:wrap;
     gap:8px;
   }
+
+  /* ---------- ACCESSIBILITY HELPERS ---------- */
+  .visually-hidden{
+    position:absolute !important;
+    width:1px; height:1px;
+    padding:0; margin:-1px;
+    overflow:hidden;
+    clip:rect(0,0,0,0);
+    white-space:nowrap;
+    border:0;
+  }
+
+  fieldset{ border:none; padding:0; margin:0; }
+  .field label, .field legend{
+    display:block;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--steel-400);
+    margin-bottom: 8px;
+  }
+
+  a{ color: var(--arc-bright); }
+
+  select:focus-visible,
+  input[type=number]:focus-visible,
+  .segmented button:focus-visible,
+  .lang-switch button:focus-visible,
+  summary:focus-visible{
+    outline: 2px solid var(--arc-bright);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  /* ---------- THEORY / ACADEMIC SECTION ---------- */
+  .theory{
+    margin-top: 28px;
+    background: linear-gradient(180deg, var(--steel-800), var(--plate));
+    border: 1px solid var(--steel-700);
+  }
+  .theory summary{
+    cursor:pointer;
+    list-style:none;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--steel-200);
+    padding: 16px 20px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap: 12px;
+    border-bottom: 1px solid transparent;
+  }
+  .theory summary::-webkit-details-marker{ display:none; }
+  .theory summary::after{
+    content:"+";
+    font-size:16px;
+    color: var(--arc);
+    flex: 0 0 auto;
+  }
+  .theory[open] summary::after{ content:"\2013"; }
+  .theory[open] summary{ border-bottom-color: var(--rule); }
+  .theory-body{
+    padding: 18px 22px 26px;
+    font-size: 13.5px;
+    line-height: 1.7;
+    color: var(--steel-200);
+  }
+  .theory-body h3{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--arc);
+    margin: 20px 0 8px;
+  }
+  .theory-body h3:first-child{ margin-top:0; }
+  .theory-body p{ margin-bottom: 10px; }
+  .theory-body code{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    background: var(--plate);
+    border: 1px solid var(--steel-700);
+    padding: 1px 6px;
+    white-space: nowrap;
+  }
+  .theory-table{
+    width:100%;
+    border-collapse: collapse;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12px;
+    margin: 6px 0 16px;
+  }
+  .theory-table th, .theory-table td{
+    border: 1px solid var(--steel-700);
+    padding: 9px 10px;
+    text-align:left;
+    vertical-align: top;
+  }
+  .theory-table th{ color: var(--steel-400); font-weight:500; }
+  .theory-body ul{ padding-left: 20px; margin-bottom: 10px; }
+  .theory-body li{ margin-bottom: 6px; }
+  .theory-disclaimer{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: var(--steel-400);
+    border-top: 1px solid var(--rule);
+    padding-top: 14px;
+    margin-top: 6px;
+  }
 </style>
 </head>
 <body>
@@ -395,9 +516,9 @@
       <div class="subtitle" data-i18n="subtitle">Estimate welding current from electrode diameter, AWS class, and position. Reference values — always fine-tune by watching the weld pool.</div>
     </div>
     <div style="display:flex; flex-direction:column; align-items:flex-end; gap:10px;">
-      <div class="lang-switch" id="langSwitch">
-        <button data-lang="pt">PT</button>
-        <button data-lang="en">EN</button>
+      <div class="lang-switch" id="langSwitch" role="group" aria-label="Language / Idioma">
+        <button type="button" data-lang="pt" aria-pressed="false">PT</button>
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
       </div>
       <div class="plate-tag">I = K × Ø(mm)</div>
     </div>
@@ -434,19 +555,21 @@
         </div>
 
         <div class="field">
-          <label data-i18n="labelPosition">Welding position</label>
-          <div class="segmented" id="positionGroup">
-            <button data-mult="1.0" class="active" data-i18n="posFlat">Flat</button>
-            <button data-mult="0.95" data-i18n="posHorizontal">Horizontal</button>
-            <button data-mult="0.87" data-i18n="posVertical">Vertical</button>
-            <button data-mult="0.85" data-i18n="posOverhead">Overhead</button>
-          </div>
+          <fieldset>
+            <legend id="positionLegend" data-i18n="labelPosition">Welding position</legend>
+            <div class="segmented" id="positionGroup" role="radiogroup" aria-labelledby="positionLegend">
+              <button type="button" data-mult="1.0" class="active" role="radio" aria-checked="true" tabindex="0" data-i18n="posFlat">Flat</button>
+              <button type="button" data-mult="0.95" role="radio" aria-checked="false" tabindex="-1" data-i18n="posHorizontal">Horizontal</button>
+              <button type="button" data-mult="0.87" role="radio" aria-checked="false" tabindex="-1" data-i18n="posVertical">Vertical</button>
+              <button type="button" data-mult="0.85" role="radio" aria-checked="false" tabindex="-1" data-i18n="posOverhead">Overhead</button>
+            </div>
+          </fieldset>
         </div>
 
         <div class="field">
           <label for="thickness" data-i18n="labelThickness">Plate thickness (mm) — optional</label>
-          <input type="number" id="thickness" min="0" step="0.5" placeholder="e.g. 6">
-          <div class="hint" data-i18n="hintThickness">Used only as a compatibility check against the chosen diameter.</div>
+          <input type="number" id="thickness" min="0" step="0.5" placeholder="e.g. 6" aria-describedby="thicknessHint">
+          <div class="hint" id="thicknessHint" data-i18n="hintThickness">Used only as a compatibility check against the chosen diameter.</div>
         </div>
 
       </div>
@@ -457,21 +580,21 @@
       <div class="panel-head"><span data-i18n="panelResult">Result</span><span>02</span></div>
       <div class="panel-body">
 
-        <div class="readout">
+        <div class="readout" aria-live="polite" aria-atomic="true">
           <div class="label" data-i18n="labelCurrent">Recommended current</div>
           <div class="value" id="currentValue">123<sup>A</sup></div>
           <div class="range"><span data-i18n="labelRange">Working range:</span> <b id="rangeText">101 – 145 A</b></div>
         </div>
 
-        <div class="gauge">
-          <div class="fill" id="gaugeFill" style="width:40%"></div>
-          <div class="marker" id="gaugeMarker" style="left:40%"></div>
+        <div class="gauge" id="gaugeEl" role="img" aria-label="123 of 450 amps">
+          <div class="fill" id="gaugeFill" style="width:40%" aria-hidden="true"></div>
+          <div class="marker" id="gaugeMarker" style="left:40%" aria-hidden="true"></div>
         </div>
-        <div class="gauge-scale"><span>0 A</span><span>150 A</span><span>300 A</span><span>450 A</span></div>
+        <div class="gauge-scale" aria-hidden="true"><span>0 A</span><span>150 A</span><span>300 A</span><span>450 A</span></div>
 
         <hr class="divider">
 
-        <div class="params">
+        <div class="params" aria-live="polite" aria-atomic="true">
           <div class="cell">
             <div class="k" data-i18n="labelVoltage">Arc voltage</div>
             <div class="v" id="voltageEstimate">22–24 V</div>
@@ -486,8 +609,8 @@
           </div>
         </div>
 
-        <div class="note note--info" id="alertBox">
-          <span class="icon" id="alertIcon">i</span>
+        <div class="note note--info" id="alertBox" aria-live="polite" aria-atomic="true">
+          <span class="icon" id="alertIcon" aria-hidden="true">i</span>
           <span class="alert-text" id="alertText"><b data-i18n="tipLabel">Tip:</b> <span data-i18n="tipText">fine-tune by watching spatter, bead shape, and penetration over the first few centimeters of weld.</span></span>
         </div>
 
@@ -495,6 +618,43 @@
     </div>
 
   </div>
+
+  <details class="theory" id="theoryBox">
+    <summary data-i18n="theorySummary">Theoretical basis &amp; references</summary>
+    <div class="theory-body">
+      <p data-i18n="theoryIntro">This calculator applies an empirical current-density relationship that is widely used in welding engineering practice and procedure development. The sections below summarize the physical reasoning and cite the standard references behind each parameter.</p>
+
+      <h3 data-i18n="theoryHeatTitle">Arc power and heat input</h3>
+      <p data-i18n="theoryHeatBody">Arc power follows Joule's law, <code>P = V × I</code>. In welding engineering this is expressed as heat input — the energy delivered per unit length of weld: <code>HI = (η · V · I · 60) / (1000 · v)</code>, where HI is in kJ/mm, V is arc voltage, I is welding current, v is travel speed (mm/min), and η is the arc thermal efficiency (≈ 0.75–0.85 for SMAW, per the AWS Welding Handbook). Current is therefore the dominant lever for controlling fusion, penetration, and the cooling rate of the weld and heat-affected zone.</p>
+
+      <h3 data-i18n="theoryKTitle">Why current scales with electrode diameter</h3>
+      <p data-i18n="theoryKBody">For a given covered-electrode type, the maximum current the coating can carry before overheating and disintegrating scales roughly with the electrode's cross-sectional area, which correlates with diameter. This is why manufacturers and welding handbooks express recommended amperage as a current density per millimeter of electrode diameter, <code>I ≈ K · Ø</code>, with K depending on the flux coating chemistry. The K values used here are representative midpoints drawn from AWS-classified electrode data sheets and Welding Handbook tables; always cross-check against the specific electrode brand's datasheet and the qualified Welding Procedure Specification (WPS).</p>
+
+      <table class="theory-table">
+        <caption class="visually-hidden" data-i18n="theoryTableCaption">Typical current density by coating type</caption>
+        <thead>
+          <tr>
+            <th scope="col" data-i18n="theoryTableColCoating">Coating / AWS class</th>
+            <th scope="col" data-i18n="theoryTableColDensity">Current density (K, A/mm)</th>
+            <th scope="col" data-i18n="theoryTableColRationale">Metallurgical rationale</th>
+          </tr>
+        </thead>
+        <tbody id="theoryTableBody" data-i18n="theoryTableRows">
+        </tbody>
+      </table>
+
+      <h3 data-i18n="theoryPositionTitle">Position factor</h3>
+      <p data-i18n="theoryPositionBody">Out-of-position welding (vertical, overhead) reduces the operator's ability to support a large, fluid pool against gravity. Welding procedure practice (per AWS D1.1 and API 1104) therefore calls for lower current outside the flat position — typically 5–15% for horizontal/vertical and up to 15–20% for overhead — which this calculator applies as a multiplier on the flat-position baseline.</p>
+
+      <h3 data-i18n="theoryThicknessTitle">Plate-thickness compatibility</h3>
+      <p data-i18n="theoryThicknessBody">The burn-through check compares plate thickness to electrode diameter using a 0.8× heuristic: below this ratio, the heat input per unit volume of base metal exceeds what a thin section can conduct away, risking melt-through. Above roughly 4× the diameter, single-pass fusion becomes incomplete and a bevel with multiple passes is needed for full penetration. These ratios are simplified rules of thumb, not a substitute for a qualified WPS.</p>
+
+      <h3 data-i18n="theoryRefsTitle">References</h3>
+      <ul id="theoryRefsList" data-i18n="theoryRefsList"></ul>
+
+      <p class="theory-disclaimer" data-i18n="theoryDisclaimer">Educational reference only — not a substitute for a qualified Welding Procedure Specification (WPS) or the electrode manufacturer's data sheet.</p>
+    </div>
+  </details>
 
   <footer>
     <span data-i18n="footerLeft">Estimated values — always check the range printed on the electrode packaging</span>
@@ -512,6 +672,7 @@
 
   const currentValueEl = document.getElementById('currentValue');
   const rangeTextEl = document.getElementById('rangeText');
+  const gaugeEl = document.getElementById('gaugeEl');
   const gaugeFillEl = document.getElementById('gaugeFill');
   const gaugeMarkerEl = document.getElementById('gaugeMarker');
   const voltageEstimateEl = document.getElementById('voltageEstimate');
@@ -567,7 +728,38 @@
       warnThick: (t,d) => `<b>Penetração insuficiente:</b> chapa espessa (${t} mm) para esse eletrodo. Use chanfro e múltiplos passes para garantir fusão total.`,
       okThickness: (t,d) => `<b>Compatível:</b> espessura de ${t} mm é adequada para eletrodo de ${d} mm nessa posição.`,
       decimalSeparator: ',',
-      pageTitle: 'Calculadora de Corrente para Eletrodo Revestido'
+      pageTitle: 'Calculadora de Corrente para Eletrodo Revestido',
+      gaugeAriaLabel: (v) => `${v} de 450 amperes`,
+      theorySummary: 'Fundamentação teórica e referências',
+      theoryIntro: 'Esta calculadora aplica uma relação empírica de densidade de corrente amplamente usada na engenharia de soldagem e no desenvolvimento de procedimentos. As seções abaixo resumem o raciocínio físico e citam as referências padrão por trás de cada parâmetro.',
+      theoryHeatTitle: 'Potência do arco e aporte térmico',
+      theoryHeatBody: 'A potência do arco segue a lei de Joule, <code>P = V × I</code>. Na engenharia de soldagem isso é expresso como aporte térmico (heat input) — a energia entregue por unidade de comprimento do cordão: <code>HI = (η · V · I · 60) / (1000 · v)</code>, onde HI é em kJ/mm, V é a tensão do arco, I é a corrente de soldagem, v é a velocidade de soldagem (mm/min), e η é a eficiência térmica do arco (≈ 0,75–0,85 para SMAW, segundo o Welding Handbook da AWS). A corrente é, portanto, a principal alavanca para controlar a fusão, a penetração e a taxa de resfriamento do cordão e da zona termicamente afetada.',
+      theoryKTitle: 'Por que a corrente escala com o diâmetro do eletrodo',
+      theoryKBody: 'Para um dado tipo de eletrodo revestido, a corrente máxima que o revestimento suporta antes de superaquecer e se desintegrar escala aproximadamente com a área de seção transversal do eletrodo, que se correlaciona com o diâmetro. Por isso fabricantes e handbooks de soldagem expressam a amperagem recomendada como uma densidade de corrente por milímetro de diâmetro do eletrodo, <code>I ≈ K · Ø</code>, com K dependendo da química do revestimento. Os valores de K usados aqui são pontos médios representativos, extraídos de fichas técnicas de eletrodos classificados pela AWS e de tabelas do Welding Handbook; sempre confira a ficha técnica da marca específica do eletrodo e a Especificação de Procedimento de Soldagem (EPS/WPS) qualificada.',
+      theoryTableCaption: 'Densidade de corrente típica por tipo de revestimento',
+      theoryTableColCoating: 'Revestimento / Classe AWS',
+      theoryTableColDensity: 'Densidade de corrente (K, A/mm)',
+      theoryTableColRationale: 'Justificativa metalúrgica',
+      theoryTableRows: `
+        <tr><td>Rutílico (E6013)</td><td>K ≈ 28</td><td>Escória de solidificação rápida; menor densidade limita o respingo e evita o superaquecimento do revestimento; preferido para chapas finas e soldagem em todas as posições.</td></tr>
+        <tr><td>Básico / baixo hidrogênio (E7018)</td><td>K ≈ 35</td><td>Revestimento básico denso (CaCO₃-CaF₂) tolera correntes mais altas, produzindo a poça fluida e o metal de solda de baixo hidrogênio necessários para aços de maior resistência sensíveis a trincas.</td></tr>
+        <tr><td>Celulósico (E6010)</td><td>K ≈ 30</td><td>Alto teor de celulose gera um arco enérgico e de penetração profunda em corrente moderada, tradicionalmente usado em passes de raiz em dutos.</td></tr>
+        <tr><td>Óxido de ferro (E6027)</td><td>K ≈ 32</td><td>Revestimento com pó de ferro aumenta a eficiência de deposição, permitindo maior velocidade de soldagem em filetes nas posições plana e horizontal.</td></tr>
+      `,
+      theoryPositionTitle: 'Fator de posição',
+      theoryPositionBody: 'A soldagem fora de posição (vertical, sobre-cabeça) reduz a capacidade do soldador de sustentar uma poça grande e fluida contra a gravidade. As práticas de procedimento de soldagem (conforme AWS D1.1 e API 1104) recomendam, portanto, corrente menor fora da posição plana — tipicamente 5–15% para horizontal/vertical e até 15–20% para sobre-cabeça — que esta calculadora aplica como um multiplicador sobre o valor de referência da posição plana.',
+      theoryThicknessTitle: 'Compatibilidade com a espessura da chapa',
+      theoryThicknessBody: 'A verificação de risco de perfuração compara a espessura da chapa ao diâmetro do eletrodo usando uma heurística de 0,8×: abaixo dessa razão, o aporte térmico por unidade de volume do metal base excede o que uma seção fina consegue dissipar, com risco de furo. Acima de aproximadamente 4× o diâmetro, a fusão em passe único se torna incompleta, sendo necessário chanfro com múltiplos passes para garantir penetração total. Essas razões são regras práticas simplificadas, não substituem uma EPS/WPS qualificada.',
+      theoryRefsTitle: 'Referências',
+      theoryRefsList: `
+        <li>American Welding Society, <em>AWS D1.1/D1.1M Structural Welding Code — Steel</em>.</li>
+        <li>American Welding Society, <em>Welding Handbook</em>, 9ª ed., Vol. 2: Welding Processes.</li>
+        <li>Lincoln Electric, <em>The Procedure Handbook of Arc Welding</em>.</li>
+        <li>Cary, H. B. &amp; Helzer, S. C., <em>Modern Welding Technology</em>, 6ª ed., Pearson.</li>
+        <li>API 1104, <em>Welding of Pipelines and Related Facilities</em>.</li>
+        <li>Fichas técnicas de fabricantes de eletrodos revestidos classificados pela AWS (ex.: ESAB, Lincoln Electric, Böhler).</li>
+      `,
+      theoryDisclaimer: 'Apenas referência educacional — não substitui uma Especificação de Procedimento de Soldagem (EPS/WPS) qualificada nem a ficha técnica do fabricante do eletrodo.'
     },
     en: {
       eyebrow: 'SMAW · Stick Electrode',
@@ -602,7 +794,38 @@
       warnThick: (t,d) => `<b>Insufficient penetration:</b> thick plate (${t} mm) for this electrode. Use a bevel and multiple passes to ensure full fusion.`,
       okThickness: (t,d) => `<b>Compatible:</b> ${t} mm thickness is adequate for a ${d} mm electrode in this position.`,
       decimalSeparator: '.',
-      pageTitle: 'Welding Current Calculator for Stick Electrode'
+      pageTitle: 'Welding Current Calculator for Stick Electrode',
+      gaugeAriaLabel: (v) => `${v} of 450 amps`,
+      theorySummary: 'Theoretical basis & references',
+      theoryIntro: 'This calculator applies an empirical current-density relationship that is widely used in welding engineering practice and procedure development. The sections below summarize the physical reasoning and cite the standard references behind each parameter.',
+      theoryHeatTitle: 'Arc power and heat input',
+      theoryHeatBody: 'Arc power follows Joule\'s law, <code>P = V × I</code>. In welding engineering this is expressed as heat input — the energy delivered per unit length of weld: <code>HI = (η · V · I · 60) / (1000 · v)</code>, where HI is in kJ/mm, V is arc voltage, I is welding current, v is travel speed (mm/min), and η is the arc thermal efficiency (≈ 0.75–0.85 for SMAW, per the AWS Welding Handbook). Current is therefore the dominant lever for controlling fusion, penetration, and the cooling rate of the weld and heat-affected zone.',
+      theoryKTitle: 'Why current scales with electrode diameter',
+      theoryKBody: 'For a given covered-electrode type, the maximum current the coating can carry before overheating and disintegrating scales roughly with the electrode\'s cross-sectional area, which correlates with diameter. This is why manufacturers and welding handbooks express recommended amperage as a current density per millimeter of electrode diameter, <code>I ≈ K · Ø</code>, with K depending on the flux coating chemistry. The K values used here are representative midpoints drawn from AWS-classified electrode data sheets and Welding Handbook tables; always cross-check against the specific electrode brand\'s datasheet and the qualified Welding Procedure Specification (WPS).',
+      theoryTableCaption: 'Typical current density by coating type',
+      theoryTableColCoating: 'Coating / AWS class',
+      theoryTableColDensity: 'Current density (K, A/mm)',
+      theoryTableColRationale: 'Metallurgical rationale',
+      theoryTableRows: `
+        <tr><td>Rutile (E6013)</td><td>K ≈ 28</td><td>Fast-freezing, low-strength slag; lower density limits spatter and keeps the coating from overheating; favored for thin-gauge, all-position work.</td></tr>
+        <tr><td>Low-hydrogen / basic (E7018)</td><td>K ≈ 35</td><td>Dense basic (CaCO₃-CaF₂) coating tolerates higher current, producing the fluid pool and low-hydrogen weld metal needed for crack-sensitive, higher-strength steels.</td></tr>
+        <tr><td>Cellulosic (E6010)</td><td>K ≈ 30</td><td>High cellulose content generates a forceful, deeply penetrating arc at moderate current, traditionally used for pipeline root passes.</td></tr>
+        <tr><td>Iron oxide (E6027)</td><td>K ≈ 32</td><td>Iron-powder coating raises deposition efficiency, supporting higher travel speed in flat and horizontal fillet welding.</td></tr>
+      `,
+      theoryPositionTitle: 'Position factor',
+      theoryPositionBody: 'Out-of-position welding (vertical, overhead) reduces the operator\'s ability to support a large, fluid pool against gravity. Welding procedure practice (per AWS D1.1 and API 1104) therefore calls for lower current outside the flat position — typically 5–15% for horizontal/vertical and up to 15–20% for overhead — which this calculator applies as a multiplier on the flat-position baseline.',
+      theoryThicknessTitle: 'Plate-thickness compatibility',
+      theoryThicknessBody: 'The burn-through check compares plate thickness to electrode diameter using a 0.8× heuristic: below this ratio, the heat input per unit volume of base metal exceeds what a thin section can conduct away, risking melt-through. Above roughly 4× the diameter, single-pass fusion becomes incomplete and a bevel with multiple passes is needed for full penetration. These ratios are simplified rules of thumb, not a substitute for a qualified WPS.',
+      theoryRefsTitle: 'References',
+      theoryRefsList: `
+        <li>American Welding Society, <em>AWS D1.1/D1.1M Structural Welding Code — Steel</em>.</li>
+        <li>American Welding Society, <em>Welding Handbook</em>, 9th ed., Vol. 2: Welding Processes.</li>
+        <li>Lincoln Electric, <em>The Procedure Handbook of Arc Welding</em>.</li>
+        <li>Cary, H. B. &amp; Helzer, S. C., <em>Modern Welding Technology</em>, 6th ed., Pearson.</li>
+        <li>API 1104, <em>Welding of Pipelines and Related Facilities</em>.</li>
+        <li>Manufacturer technical data sheets for AWS-classified covered electrodes (e.g., ESAB, Lincoln Electric, Böhler).</li>
+      `,
+      theoryDisclaimer: 'Educational reference only — not a substitute for a qualified Welding Procedure Specification (WPS) or the electrode manufacturer\'s data sheet.'
     }
   };
 
@@ -618,7 +841,11 @@
     });
     document.title = dict[lang].pageTitle;
     thicknessEl.placeholder = dict[lang].placeholderThickness;
-    langBtns.forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+    langBtns.forEach(b => {
+      const isActive = b.dataset.lang === lang;
+      b.classList.toggle('active', isActive);
+      b.setAttribute('aria-pressed', String(isActive));
+    });
     calculate();
   }
 
@@ -626,12 +853,33 @@
     btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
   });
 
-  positionBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      positionBtns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      positionMultiplier = parseFloat(btn.dataset.mult);
-      calculate();
+  function selectPosition(btn){
+    positionBtns.forEach(b => {
+      b.classList.remove('active');
+      b.setAttribute('aria-checked', 'false');
+      b.tabIndex = -1;
+    });
+    btn.classList.add('active');
+    btn.setAttribute('aria-checked', 'true');
+    btn.tabIndex = 0;
+    positionMultiplier = parseFloat(btn.dataset.mult);
+    calculate();
+  }
+
+  positionBtns.forEach((btn, idx) => {
+    btn.addEventListener('click', () => selectPosition(btn));
+    btn.addEventListener('keydown', (e) => {
+      const list = Array.from(positionBtns);
+      let newIndex = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') newIndex = (idx + 1) % list.length;
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') newIndex = (idx - 1 + list.length) % list.length;
+      else if (e.key === 'Home') newIndex = 0;
+      else if (e.key === 'End') newIndex = list.length - 1;
+      if (newIndex !== null){
+        e.preventDefault();
+        list[newIndex].focus();
+        selectPosition(list[newIndex]);
+      }
     });
   });
 
@@ -665,6 +913,7 @@
     const fillPercent = Math.min(100, (centerCurrent / 450) * 100);
     gaugeFillEl.style.width = fillPercent + '%';
     gaugeMarkerEl.style.left = fillPercent + '%';
+    gaugeEl.setAttribute('aria-label', dict[currentLang].gaugeAriaLabel(centerCurrent));
 
     // plate thickness compatibility check
     const thickness = parseFloat(thicknessEl.value);
@@ -687,6 +936,7 @@
   function setAlert(state, icon, html){
     alertBoxEl.classList.remove('note--warn', 'note--ok', 'note--info');
     alertBoxEl.classList.add('note--' + state);
+    alertBoxEl.setAttribute('aria-live', state === 'warn' ? 'assertive' : 'polite');
     alertIconEl.textContent = icon;
     alertTextEl.innerHTML = html;
   }
