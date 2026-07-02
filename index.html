@@ -365,21 +365,28 @@
   .note--info .icon{ background: var(--arc); color: #1a1100; }
 
   .lang-switch{
-    display:flex;
+    display:block;
     border: 1px solid var(--steel-700);
+    background: var(--steel-800);
+    color: var(--arc);
     font-family:'JetBrains Mono', monospace;
-  }
-  .lang-switch button{
-    background: var(--plate);
-    border:none;
-    color: var(--steel-600);
     font-size: 10.5px;
     letter-spacing: 1px;
-    padding: 6px 12px;
+    padding: 6px 28px 6px 12px;
     cursor:pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--arc) 50%),
+      linear-gradient(135deg, var(--arc) 50%, transparent 50%);
+    background-position: calc(100% - 16px) center, calc(100% - 11px) center;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
   }
-  .lang-switch button:first-child{ border-right: 1px solid var(--steel-700); }
-  .lang-switch button.active{ color: var(--arc); background: var(--steel-800); }
+  .lang-switch option{
+    background: var(--plate);
+    color: var(--steel-600);
+  }
 
   footer{
     margin-top: 36px;
@@ -421,7 +428,6 @@
   select:focus-visible,
   input[type=number]:focus-visible,
   .segmented button:focus-visible,
-  .lang-switch button:focus-visible,
   summary:focus-visible{
     outline: 2px solid var(--arc-bright);
     outline-offset: 2px;
@@ -571,10 +577,14 @@
       <div class="subtitle" data-i18n="subtitle">Estimate welding current from electrode diameter, AWS class, and position. Reference values — always fine-tune by watching the weld pool.</div>
     </div>
     <div style="display:flex; flex-direction:column; align-items:flex-end; gap:10px;">
-      <div class="lang-switch" id="langSwitch" role="group" aria-label="Language / Idioma">
-        <button type="button" data-lang="pt" aria-pressed="false">PT</button>
-        <button type="button" data-lang="en" aria-pressed="true">EN</button>
-      </div>
+      <select class="lang-switch" id="langSwitch" aria-label="Language / Idioma">
+        <option value="pt">PT — Português</option>
+        <option value="en" selected>EN — English</option>
+        <option value="es">ES — Español</option>
+        <option value="fr">FR — Français</option>
+        <option value="de">DE — Deutsch</option>
+        <option value="it">IT — Italiano</option>
+      </select>
       <div class="plate-tag">I = K × Ø(mm)</div>
     </div>
   </header>
@@ -736,16 +746,16 @@
   const alertBoxEl = document.getElementById('alertBox');
   const alertIconEl = document.getElementById('alertIcon');
   const alertTextEl = document.getElementById('alertText');
-  const langBtns = document.querySelectorAll('#langSwitch button');
+  const langSwitchEl = document.getElementById('langSwitch');
 
   let positionMultiplier = 1.0;
 
   // polarity recommendation per electrode class, by language
   const polarityByClass = {
-    rutile:       { pt: 'CA / CC±', en: 'AC / DC±' },
-    lowHydrogen:  { pt: 'CC+',      en: 'DC+' },
-    cellulosic:   { pt: 'CC+',      en: 'DC+' },
-    ironOxide:    { pt: 'CA / CC+', en: 'AC / DC+' }
+    rutile:       { pt: 'CA / CC±', en: 'AC / DC±', es: 'CA / CC±', fr: 'CA / CC±', de: 'WS / GS±', it: 'CA / CC±' },
+    lowHydrogen:  { pt: 'CC+',      en: 'DC+',      es: 'CC+',      fr: 'CC+',      de: 'GS+',      it: 'CC+' },
+    cellulosic:   { pt: 'CC+',      en: 'DC+',      es: 'CC+',      fr: 'CC+',      de: 'GS+',      it: 'CC+' },
+    ironOxide:    { pt: 'CA / CC+', en: 'AC / DC+', es: 'CA / CC+', fr: 'CA / CC+', de: 'WS / GS+', it: 'CA / CC+' }
   };
 
   // ---------- i18n dictionary ----------
@@ -881,32 +891,294 @@
         <li>Manufacturer technical data sheets for AWS-classified covered electrodes (e.g., ESAB, Lincoln Electric, Böhler).</li>
       `,
       theoryDisclaimer: 'Educational reference only — not a substitute for a qualified Welding Procedure Specification (WPS) or the electrode manufacturer\'s data sheet.'
+    },
+    es: {
+      eyebrow: 'SMAW · Electrodo Revestido',
+      h1: 'Calculadora de <span>Corriente</span>',
+      subtitle: 'Estime la corriente de soldadura a partir del diámetro del electrodo, la clase AWS y la posición. Valores de referencia — siempre ajuste observando el baño de fusión.',
+      panelInputs: 'Parámetros',
+      panelResult: 'Resultado',
+      labelDiameter: 'Diámetro del electrodo',
+      labelClass: 'Clase AWS / revestimiento',
+      optRutile: 'E6013 — Rutilo (K≈28)',
+      optLowHydrogen: 'E7018 — Bajo hidrógeno (K≈35)',
+      optCellulosic: 'E6010 — Celulósico (K≈30)',
+      optIronOxide: 'E6027 — Óxido de hierro (K≈32)',
+      labelPosition: 'Posición de soldadura',
+      posFlat: 'Plana',
+      posHorizontal: 'Horizontal',
+      posVertical: 'Vertical',
+      posOverhead: 'Sobre cabeza',
+      labelThickness: 'Espesor de la chapa (mm) — opcional',
+      hintThickness: 'Se usa solo como verificación de compatibilidad con el diámetro elegido.',
+      labelCurrent: 'Corriente recomendada',
+      labelRange: 'Rango de trabajo:',
+      labelVoltage: 'Tensión de arco',
+      labelPolarity: 'Polaridad',
+      labelK: 'Constante K',
+      tipLabel: 'Consejo:',
+      tipText: 'ajuste con precisión observando las salpicaduras, la forma del cordón y la penetración en los primeros centímetros de soldadura.',
+      footerLeft: 'Valores estimados — verifique siempre el rango impreso en el empaque del electrodo',
+      footerRight: 'factor de posición',
+      placeholderThickness: 'ej: 6',
+      warnThin: (t,d) => `<b>Riesgo de perforación:</b> chapa fina (${t} mm) para un electrodo de ${d} mm. Reduzca el diámetro del electrodo o la corriente antes de soldar.`,
+      warnThick: (t,d) => `<b>Penetración insuficiente:</b> chapa gruesa (${t} mm) para este electrodo. Use bisel y varias pasadas para garantizar la fusión completa.`,
+      okThickness: (t,d) => `<b>Compatible:</b> un espesor de ${t} mm es adecuado para un electrodo de ${d} mm en esta posición.`,
+      decimalSeparator: ',',
+      pageTitle: 'Calculadora de Corriente para Electrodo Revestido',
+      gaugeAriaLabel: (v) => `${v} de 450 amperios`,
+      theorySummary: 'Fundamento teórico y referencias',
+      theoryIntro: 'Esta calculadora aplica una relación empírica de densidad de corriente ampliamente utilizada en la práctica de la ingeniería de soldadura y en el desarrollo de procedimientos. Las secciones siguientes resumen el razonamiento físico y citan las referencias estándar detrás de cada parámetro.',
+      theoryHeatTitle: 'Potencia del arco y aporte térmico',
+      theoryHeatBody: 'La potencia del arco sigue la ley de Joule, <code>P = V × I</code>. En la ingeniería de soldadura esto se expresa como aporte térmico (heat input) — la energía entregada por unidad de longitud de cordón: <code>HI = (η · V · I · 60) / (1000 · v)</code>, donde HI está en kJ/mm, V es la tensión de arco, I es la corriente de soldadura, v es la velocidad de avance (mm/min), y η es la eficiencia térmica del arco (≈ 0,75–0,85 para SMAW, según el Welding Handbook de la AWS). La corriente es, por lo tanto, la principal palanca para controlar la fusión, la penetración y la velocidad de enfriamiento del cordón y de la zona afectada por el calor.',
+      theoryKTitle: 'Por qué la corriente escala con el diámetro del electrodo',
+      theoryKBody: 'Para un tipo dado de electrodo revestido, la corriente máxima que el revestimiento soporta antes de sobrecalentarse y desintegrarse escala aproximadamente con el área de la sección transversal del electrodo, que se correlaciona con el diámetro. Por eso los fabricantes y los handbooks de soldadura expresan el amperaje recomendado como una densidad de corriente por milímetro de diámetro del electrodo, <code>I ≈ K · Ø</code>, donde K depende de la química del revestimiento. Los valores de K usados aquí son puntos medios representativos, extraídos de fichas técnicas de electrodos clasificados por la AWS y de tablas del Welding Handbook; verifique siempre la ficha técnica de la marca específica del electrodo y la Especificación de Procedimiento de Soldadura (WPS) calificada.',
+      theoryTableCaption: 'Densidad de corriente típica por tipo de revestimiento',
+      theoryTableColCoating: 'Revestimiento / Clase AWS',
+      theoryTableColDensity: 'Densidad de corriente (K, A/mm)',
+      theoryTableColRationale: 'Justificación metalúrgica',
+      theoryTableRows: `
+        <tr><td>Rutilo (E6013)</td><td>K ≈ 28</td><td>Escoria de solidificación rápida y baja resistencia; la menor densidad limita las salpicaduras y evita el sobrecalentamiento del revestimiento; preferido para chapas finas y soldadura en todas las posiciones.</td></tr>
+        <tr><td>Bajo hidrógeno / básico (E7018)</td><td>K ≈ 35</td><td>El revestimiento básico denso (CaCO₃-CaF₂) tolera corrientes más altas, produciendo el baño fluido y el metal de soldadura de bajo hidrógeno necesarios para aceros de mayor resistencia sensibles al agrietamiento.</td></tr>
+        <tr><td>Celulósico (E6010)</td><td>K ≈ 30</td><td>El alto contenido de celulosa genera un arco enérgico y de penetración profunda a corriente moderada, tradicionalmente usado en pasadas de raíz en oleoductos.</td></tr>
+        <tr><td>Óxido de hierro (E6027)</td><td>K ≈ 32</td><td>El revestimiento con polvo de hierro aumenta la eficiencia de depósito, permitiendo mayor velocidad de avance en soldadura de filete en posición plana y horizontal.</td></tr>
+      `,
+      theoryPositionTitle: 'Factor de posición',
+      theoryPositionBody: 'La soldadura fuera de posición (vertical, sobre cabeza) reduce la capacidad del soldador para sostener un baño grande y fluido contra la gravedad. La práctica de los procedimientos de soldadura (según AWS D1.1 y API 1104) recomienda, por lo tanto, una corriente menor fuera de la posición plana — típicamente 5–15% para horizontal/vertical y hasta 15–20% para sobre cabeza — que esta calculadora aplica como un multiplicador sobre el valor base de la posición plana.',
+      theoryThicknessTitle: 'Compatibilidad con el espesor de la chapa',
+      theoryThicknessBody: 'La verificación de riesgo de perforación compara el espesor de la chapa con el diámetro del electrodo usando una heurística de 0,8×: por debajo de esa razón, el aporte térmico por unidad de volumen del metal base excede lo que una sección fina puede disipar, con riesgo de perforación. Por encima de aproximadamente 4× el diámetro, la fusión en una sola pasada se vuelve incompleta y se necesita un bisel con varias pasadas para lograr la penetración total. Estas razones son reglas prácticas simplificadas, no sustituyen una WPS calificada.',
+      theoryRefsTitle: 'Referencias',
+      theoryRefsList: `
+        <li>American Welding Society, <em>AWS D1.1/D1.1M Structural Welding Code — Steel</em>.</li>
+        <li>American Welding Society, <em>Welding Handbook</em>, 9.ª ed., Vol. 2: Welding Processes.</li>
+        <li>Lincoln Electric, <em>The Procedure Handbook of Arc Welding</em>.</li>
+        <li>Cary, H. B. &amp; Helzer, S. C., <em>Modern Welding Technology</em>, 6.ª ed., Pearson.</li>
+        <li>API 1104, <em>Welding of Pipelines and Related Facilities</em>.</li>
+        <li>Fichas técnicas de fabricantes de electrodos revestidos clasificados por la AWS (p. ej., ESAB, Lincoln Electric, Böhler).</li>
+      `,
+      theoryDisclaimer: 'Solo como referencia educativa — no sustituye una Especificación de Procedimiento de Soldadura (WPS) calificada ni la ficha técnica del fabricante del electrodo.'
+    },
+    fr: {
+      eyebrow: 'SMAW · Électrode Enrobée',
+      h1: 'Calculatrice de <span>Courant</span>',
+      subtitle: 'Estimez le courant de soudage à partir du diamètre de l\'électrode, de la classe AWS et de la position. Valeurs de référence — affinez toujours le réglage en observant le bain de fusion.',
+      panelInputs: 'Paramètres',
+      panelResult: 'Résultat',
+      labelDiameter: 'Diamètre de l\'électrode',
+      labelClass: 'Classe AWS / enrobage',
+      optRutile: 'E6013 — Rutile (K≈28)',
+      optLowHydrogen: 'E7018 — Basique / bas hydrogène (K≈35)',
+      optCellulosic: 'E6010 — Cellulosique (K≈30)',
+      optIronOxide: 'E6027 — Oxyde de fer (K≈32)',
+      labelPosition: 'Position de soudage',
+      posFlat: 'À plat',
+      posHorizontal: 'Horizontale',
+      posVertical: 'Verticale',
+      posOverhead: 'Au plafond',
+      labelThickness: 'Épaisseur de la tôle (mm) — facultatif',
+      hintThickness: 'Utilisé uniquement comme vérification de compatibilité avec le diamètre choisi.',
+      labelCurrent: 'Courant recommandé',
+      labelRange: 'Plage de travail :',
+      labelVoltage: 'Tension d\'arc',
+      labelPolarity: 'Polarité',
+      labelK: 'Constante K',
+      tipLabel: 'Astuce :',
+      tipText: 'affinez le réglage en observant les projections, la forme du cordon et la pénétration sur les premiers centimètres de soudure.',
+      footerLeft: 'Valeurs estimées — vérifiez toujours la plage indiquée sur l\'emballage de l\'électrode',
+      footerRight: 'facteur de position',
+      placeholderThickness: 'ex. : 6',
+      warnThin: (t,d) => `<b>Risque de perçage :</b> tôle fine (${t} mm) pour une électrode de ${d} mm. Réduisez le diamètre de l'électrode ou le courant avant de souder.`,
+      warnThick: (t,d) => `<b>Pénétration insuffisante :</b> tôle épaisse (${t} mm) pour cette électrode. Utilisez un chanfrein et plusieurs passes pour garantir une fusion complète.`,
+      okThickness: (t,d) => `<b>Compatible :</b> une épaisseur de ${t} mm est adaptée à une électrode de ${d} mm dans cette position.`,
+      decimalSeparator: ',',
+      pageTitle: 'Calculatrice de courant pour électrode enrobée',
+      gaugeAriaLabel: (v) => `${v} sur 450 ampères`,
+      theorySummary: 'Fondements théoriques et références',
+      theoryIntro: 'Cette calculatrice applique une relation empirique de densité de courant largement utilisée dans la pratique de l\'ingénierie du soudage et l\'élaboration de procédures. Les sections ci-dessous résument le raisonnement physique et citent les références standard à l\'origine de chaque paramètre.',
+      theoryHeatTitle: 'Puissance de l\'arc et apport thermique',
+      theoryHeatBody: 'La puissance de l\'arc suit la loi de Joule, <code>P = V × I</code>. En ingénierie du soudage, cela s\'exprime comme l\'apport thermique (heat input) — l\'énergie délivrée par unité de longueur de soudure : <code>HI = (η · V · I · 60) / (1000 · v)</code>, où HI est en kJ/mm, V la tension d\'arc, I le courant de soudage, v la vitesse d\'avance (mm/min), et η le rendement thermique de l\'arc (≈ 0,75–0,85 pour le SMAW, selon le Welding Handbook de l\'AWS). Le courant est donc le levier dominant pour contrôler la fusion, la pénétration et la vitesse de refroidissement du cordon et de la zone affectée thermiquement.',
+      theoryKTitle: 'Pourquoi le courant évolue avec le diamètre de l\'électrode',
+      theoryKBody: 'Pour un type donné d\'électrode enrobée, le courant maximal que l\'enrobage peut supporter avant de surchauffer et de se désagréger évolue à peu près avec la section transversale de l\'électrode, corrélée au diamètre. C\'est pourquoi les fabricants et les handbooks de soudage expriment l\'ampérage recommandé comme une densité de courant par millimètre de diamètre d\'électrode, <code>I ≈ K · Ø</code>, K dépendant de la chimie de l\'enrobage. Les valeurs de K utilisées ici sont des points médians représentatifs, tirés de fiches techniques d\'électrodes classées AWS et de tableaux du Welding Handbook ; vérifiez toujours la fiche technique de la marque d\'électrode spécifique et la Spécification de Procédure de Soudage (WPS) qualifiée.',
+      theoryTableCaption: 'Densité de courant typique par type d\'enrobage',
+      theoryTableColCoating: 'Enrobage / Classe AWS',
+      theoryTableColDensity: 'Densité de courant (K, A/mm)',
+      theoryTableColRationale: 'Justification métallurgique',
+      theoryTableRows: `
+        <tr><td>Rutile (E6013)</td><td>K ≈ 28</td><td>Laitier à solidification rapide et faible résistance ; la densité plus faible limite les projections et évite la surchauffe de l'enrobage ; privilégié pour les tôles fines et le travail toutes positions.</td></tr>
+        <tr><td>Bas hydrogène / basique (E7018)</td><td>K ≈ 35</td><td>L'enrobage basique dense (CaCO₃-CaF₂) tolère un courant plus élevé, produisant le bain fluide et le métal déposé à bas hydrogène nécessaires pour les aciers à plus haute résistance sensibles à la fissuration.</td></tr>
+        <tr><td>Cellulosique (E6010)</td><td>K ≈ 30</td><td>La forte teneur en cellulose génère un arc puissant et fortement pénétrant à courant modéré, traditionnellement utilisé pour les passes de fond sur pipelines.</td></tr>
+        <tr><td>Oxyde de fer (E6027)</td><td>K ≈ 32</td><td>L'enrobage à poudre de fer augmente le rendement de dépôt, permettant une vitesse d'avance plus élevée en soudure d'angle à plat et en horizontale.</td></tr>
+      `,
+      theoryPositionTitle: 'Facteur de position',
+      theoryPositionBody: 'Le soudage hors position (verticale, au plafond) réduit la capacité du soudeur à maintenir un bain large et fluide contre la gravité. La pratique des procédures de soudage (selon AWS D1.1 et API 1104) recommande donc un courant plus faible hors de la position à plat — typiquement 5 à 15 % pour l\'horizontale/verticale et jusqu\'à 15–20 % pour le plafond — que cette calculatrice applique comme un multiplicateur sur la valeur de base de la position à plat.',
+      theoryThicknessTitle: 'Compatibilité avec l\'épaisseur de la tôle',
+      theoryThicknessBody: 'La vérification du risque de perçage compare l\'épaisseur de la tôle au diamètre de l\'électrode à l\'aide d\'une heuristique de 0,8× : en dessous de ce rapport, l\'apport thermique par unité de volume de métal de base dépasse ce qu\'une section fine peut dissiper, avec risque de perçage. Au-delà d\'environ 4× le diamètre, la fusion en une seule passe devient incomplète et un chanfrein avec plusieurs passes est nécessaire pour une pénétration complète. Ces rapports sont des règles empiriques simplifiées, qui ne remplacent pas une WPS qualifiée.',
+      theoryRefsTitle: 'Références',
+      theoryRefsList: `
+        <li>American Welding Society, <em>AWS D1.1/D1.1M Structural Welding Code — Steel</em>.</li>
+        <li>American Welding Society, <em>Welding Handbook</em>, 9e éd., Vol. 2 : Welding Processes.</li>
+        <li>Lincoln Electric, <em>The Procedure Handbook of Arc Welding</em>.</li>
+        <li>Cary, H. B. &amp; Helzer, S. C., <em>Modern Welding Technology</em>, 6e éd., Pearson.</li>
+        <li>API 1104, <em>Welding of Pipelines and Related Facilities</em>.</li>
+        <li>Fiches techniques des fabricants d'électrodes enrobées classées AWS (par ex. ESAB, Lincoln Electric, Böhler).</li>
+      `,
+      theoryDisclaimer: 'Référence éducative uniquement — ne remplace pas une Spécification de Procédure de Soudage (WPS) qualifiée ni la fiche technique du fabricant de l\'électrode.'
+    },
+    de: {
+      eyebrow: 'SMAW · Stabelektrode',
+      h1: '<span>Schweißstrom</span>rechner',
+      subtitle: 'Schätzen Sie den Schweißstrom anhand von Elektrodendurchmesser, AWS-Klasse und Schweißposition. Richtwerte — immer durch Beobachtung des Schmelzbads feinabstimmen.',
+      panelInputs: 'Parameter',
+      panelResult: 'Ergebnis',
+      labelDiameter: 'Elektrodendurchmesser',
+      labelClass: 'AWS-Klasse / Umhüllung',
+      optRutile: 'E6013 — Rutil (K≈28)',
+      optLowHydrogen: 'E7018 — Basisch / wasserstoffarm (K≈35)',
+      optCellulosic: 'E6010 — Zellulose (K≈30)',
+      optIronOxide: 'E6027 — Eisenoxid (K≈32)',
+      labelPosition: 'Schweißposition',
+      posFlat: 'Wannenlage',
+      posHorizontal: 'Horizontal',
+      posVertical: 'Vertikal',
+      posOverhead: 'Überkopf',
+      labelThickness: 'Blechdicke (mm) — optional',
+      hintThickness: 'Wird nur als Kompatibilitätsprüfung mit dem gewählten Durchmesser verwendet.',
+      labelCurrent: 'Empfohlene Stromstärke',
+      labelRange: 'Arbeitsbereich:',
+      labelVoltage: 'Lichtbogenspannung',
+      labelPolarity: 'Polarität',
+      labelK: 'K-Konstante',
+      tipLabel: 'Tipp:',
+      tipText: 'feinabstimmen durch Beobachtung von Spritzern, Nahtform und Einbrand in den ersten Zentimetern der Schweißnaht.',
+      footerLeft: 'Geschätzte Werte — immer den auf der Elektrodenverpackung angegebenen Bereich prüfen',
+      footerRight: 'Positionsfaktor',
+      placeholderThickness: 'z. B. 6',
+      warnThin: (t,d) => `<b>Durchbrennrisiko:</b> dünnes Blech (${t} mm) für eine Elektrode mit ${d} mm. Verringern Sie den Elektrodendurchmesser oder die Stromstärke vor dem Schweißen.`,
+      warnThick: (t,d) => `<b>Unzureichender Einbrand:</b> dickes Blech (${t} mm) für diese Elektrode. Verwenden Sie eine Fase und mehrere Lagen, um vollständige Durchschweißung sicherzustellen.`,
+      okThickness: (t,d) => `<b>Kompatibel:</b> Eine Dicke von ${t} mm ist für eine ${d}-mm-Elektrode in dieser Position geeignet.`,
+      decimalSeparator: ',',
+      pageTitle: 'Schweißstromrechner für Stabelektroden',
+      gaugeAriaLabel: (v) => `${v} von 450 Ampere`,
+      theorySummary: 'Theoretische Grundlagen & Referenzen',
+      theoryIntro: 'Dieser Rechner verwendet eine empirische Stromdichte-Beziehung, die in der schweißtechnischen Praxis und bei der Verfahrensentwicklung weit verbreitet ist. Die folgenden Abschnitte fassen die physikalische Begründung zusammen und nennen die Standardreferenzen hinter jedem Parameter.',
+      theoryHeatTitle: 'Lichtbogenleistung und Wärmeeintrag',
+      theoryHeatBody: 'Die Lichtbogenleistung folgt dem Joule\'schen Gesetz, <code>P = V × I</code>. In der Schweißtechnik wird dies als Wärmeeintrag (heat input) ausgedrückt — die pro Längeneinheit der Naht zugeführte Energie: <code>HI = (η · V · I · 60) / (1000 · v)</code>, wobei HI in kJ/mm, V die Lichtbogenspannung, I der Schweißstrom, v die Schweißgeschwindigkeit (mm/min) und η der thermische Wirkungsgrad des Lichtbogens ist (≈ 0,75–0,85 für SMAW, gemäß dem AWS Welding Handbook). Der Strom ist daher der dominierende Hebel zur Steuerung von Aufschmelzung, Einbrand und Abkühlgeschwindigkeit von Schweißnaht und Wärmeeinflusszone.',
+      theoryKTitle: 'Warum der Strom mit dem Elektrodendurchmesser skaliert',
+      theoryKBody: 'Für einen gegebenen Stabelektrodentyp skaliert der maximale Strom, den die Umhüllung tragen kann, bevor sie überhitzt und zerfällt, ungefähr mit der Querschnittsfläche der Elektrode, die mit dem Durchmesser korreliert. Deshalb drücken Hersteller und Schweiß-Handbücher die empfohlene Stromstärke als Stromdichte pro Millimeter Elektrodendurchmesser aus, <code>I ≈ K · Ø</code>, wobei K von der Chemie der Umhüllung abhängt. Die hier verwendeten K-Werte sind repräsentative Mittelwerte aus AWS-klassifizierten Elektroden-Datenblättern und Tabellen des Welding Handbook; immer mit dem Datenblatt der jeweiligen Elektrodenmarke und der qualifizierten Schweißverfahrensspezifikation (WPS) abgleichen.',
+      theoryTableCaption: 'Typische Stromdichte nach Umhüllungstyp',
+      theoryTableColCoating: 'Umhüllung / AWS-Klasse',
+      theoryTableColDensity: 'Stromdichte (K, A/mm)',
+      theoryTableColRationale: 'Metallurgische Begründung',
+      theoryTableRows: `
+        <tr><td>Rutil (E6013)</td><td>K ≈ 28</td><td>Schnell erstarrende Schlacke mit geringer Festigkeit; geringere Stromdichte begrenzt Spritzer und verhindert Überhitzung der Umhüllung; bevorzugt für dünne Bleche und Arbeiten in allen Positionen.</td></tr>
+        <tr><td>Basisch / wasserstoffarm (E7018)</td><td>K ≈ 35</td><td>Die dichte basische Umhüllung (CaCO₃-CaF₂) verträgt höhere Stromstärken und erzeugt das fließfähige Schmelzbad sowie wasserstoffarmes Schweißgut, das für rissempfindliche, höherfeste Stähle erforderlich ist.</td></tr>
+        <tr><td>Zellulose (E6010)</td><td>K ≈ 30</td><td>Der hohe Zellulosegehalt erzeugt bei moderater Stromstärke einen kräftigen, tief einbrennenden Lichtbogen, traditionell für Wurzellagen im Rohrleitungsbau verwendet.</td></tr>
+        <tr><td>Eisenoxid (E6027)</td><td>K ≈ 32</td><td>Die Eisenpulver-Umhüllung erhöht den Abschmelzwirkungsgrad und ermöglicht höhere Schweißgeschwindigkeiten bei Kehlnähten in Wannenlage und horizontal.</td></tr>
+      `,
+      theoryPositionTitle: 'Positionsfaktor',
+      theoryPositionBody: 'Schweißen außerhalb der Wannenlage (steigend/fallend, Überkopf) verringert die Fähigkeit des Schweißers, ein großes, flüssiges Schmelzbad gegen die Schwerkraft zu halten. Die Schweißverfahrenspraxis (gemäß AWS D1.1 und API 1104) verlangt daher außerhalb der Wannenlage einen geringeren Strom — typischerweise 5–15 % für horizontal/vertikal und bis zu 15–20 % für Überkopf —, den dieser Rechner als Multiplikator auf den Basiswert der Wannenlage anwendet.',
+      theoryThicknessTitle: 'Kompatibilität mit der Blechdicke',
+      theoryThicknessBody: 'Die Durchbrennprüfung vergleicht die Blechdicke mit dem Elektrodendurchmesser anhand einer 0,8×-Heuristik: Unterhalb dieses Verhältnisses übersteigt der Wärmeeintrag pro Volumeneinheit des Grundwerkstoffs das, was ein dünner Querschnitt ableiten kann, was zu Durchbrennen führen kann. Oberhalb von etwa dem 4-fachen Durchmesser wird die einlagige Durchschweißung unvollständig, sodass eine Fase mit mehreren Lagen für vollständigen Einbrand erforderlich ist. Diese Verhältnisse sind vereinfachte Faustregeln und ersetzen keine qualifizierte WPS.',
+      theoryRefsTitle: 'Referenzen',
+      theoryRefsList: `
+        <li>American Welding Society, <em>AWS D1.1/D1.1M Structural Welding Code — Steel</em>.</li>
+        <li>American Welding Society, <em>Welding Handbook</em>, 9. Aufl., Bd. 2: Welding Processes.</li>
+        <li>Lincoln Electric, <em>The Procedure Handbook of Arc Welding</em>.</li>
+        <li>Cary, H. B. &amp; Helzer, S. C., <em>Modern Welding Technology</em>, 6. Aufl., Pearson.</li>
+        <li>API 1104, <em>Welding of Pipelines and Related Facilities</em>.</li>
+        <li>Technische Datenblätter der Hersteller für AWS-klassifizierte Stabelektroden (z. B. ESAB, Lincoln Electric, Böhler).</li>
+      `,
+      theoryDisclaimer: 'Nur zu Bildungszwecken — kein Ersatz für eine qualifizierte Schweißverfahrensspezifikation (WPS) oder das Datenblatt des Elektrodenherstellers.'
+    },
+    it: {
+      eyebrow: 'SMAW · Elettrodo Rivestito',
+      h1: 'Calcolatrice di <span>Corrente</span>',
+      subtitle: 'Stima la corrente di saldatura in base al diametro dell\'elettrodo, alla classe AWS e alla posizione. Valori di riferimento — regola sempre osservando il bagno di fusione.',
+      panelInputs: 'Parametri',
+      panelResult: 'Risultato',
+      labelDiameter: 'Diametro elettrodo',
+      labelClass: 'Classe AWS / rivestimento',
+      optRutile: 'E6013 — Rutilo (K≈28)',
+      optLowHydrogen: 'E7018 — Basico / basso idrogeno (K≈35)',
+      optCellulosic: 'E6010 — Cellulosico (K≈30)',
+      optIronOxide: 'E6027 — Ossido di ferro (K≈32)',
+      labelPosition: 'Posizione di saldatura',
+      posFlat: 'Piana',
+      posHorizontal: 'Orizzontale',
+      posVertical: 'Verticale',
+      posOverhead: 'In soffitto',
+      labelThickness: 'Spessore della lamiera (mm) — facoltativo',
+      hintThickness: 'Utilizzato solo come verifica di compatibilità con il diametro scelto.',
+      labelCurrent: 'Corrente consigliata',
+      labelRange: 'Intervallo di lavoro:',
+      labelVoltage: 'Tensione d\'arco',
+      labelPolarity: 'Polarità',
+      labelK: 'Costante K',
+      tipLabel: 'Consiglio:',
+      tipText: 'regola con precisione osservando gli spruzzi, la forma del cordone e la penetrazione nei primi centimetri di saldatura.',
+      footerLeft: 'Valori stimati — controllare sempre l\'intervallo stampato sulla confezione dell\'elettrodo',
+      footerRight: 'fattore di posizione',
+      placeholderThickness: 'es: 6',
+      warnThin: (t,d) => `<b>Rischio di perforazione:</b> lamiera sottile (${t} mm) per un elettrodo da ${d} mm. Riduci il diametro dell'elettrodo o la corrente prima di saldare.`,
+      warnThick: (t,d) => `<b>Penetrazione insufficiente:</b> lamiera spessa (${t} mm) per questo elettrodo. Usa una cianfrinatura e più passate per garantire la fusione completa.`,
+      okThickness: (t,d) => `<b>Compatibile:</b> uno spessore di ${t} mm è adeguato per un elettrodo da ${d} mm in questa posizione.`,
+      decimalSeparator: ',',
+      pageTitle: 'Calcolatrice di corrente per elettrodi rivestiti',
+      gaugeAriaLabel: (v) => `${v} su 450 ampere`,
+      theorySummary: 'Base teorica e riferimenti',
+      theoryIntro: 'Questa calcolatrice applica una relazione empirica di densità di corrente ampiamente utilizzata nella pratica dell\'ingegneria della saldatura e nello sviluppo delle procedure. Le sezioni seguenti riassumono il ragionamento fisico e citano i riferimenti standard alla base di ciascun parametro.',
+      theoryHeatTitle: 'Potenza dell\'arco e apporto termico',
+      theoryHeatBody: 'La potenza dell\'arco segue la legge di Joule, <code>P = V × I</code>. Nell\'ingegneria della saldatura questo si esprime come apporto termico (heat input) — l\'energia fornita per unità di lunghezza del cordone: <code>HI = (η · V · I · 60) / (1000 · v)</code>, dove HI è in kJ/mm, V è la tensione d\'arco, I è la corrente di saldatura, v è la velocità di avanzamento (mm/min) ed η è il rendimento termico dell\'arco (≈ 0,75–0,85 per lo SMAW, secondo il Welding Handbook AWS). La corrente è quindi la leva dominante per controllare la fusione, la penetrazione e la velocità di raffreddamento del cordone e della zona termicamente alterata.',
+      theoryKTitle: 'Perché la corrente è proporzionale al diametro dell\'elettrodo',
+      theoryKBody: 'Per un dato tipo di elettrodo rivestito, la corrente massima che il rivestimento può sopportare prima di surriscaldarsi e disgregarsi è approssimativamente proporzionale all\'area della sezione trasversale dell\'elettrodo, che è correlata al diametro. Per questo i produttori e i manuali di saldatura esprimono l\'amperaggio raccomandato come densità di corrente per millimetro di diametro dell\'elettrodo, <code>I ≈ K · Ø</code>, con K che dipende dalla chimica del rivestimento. I valori di K usati qui sono punti medi rappresentativi, tratti da schede tecniche di elettrodi classificati AWS e da tabelle del Welding Handbook; verificare sempre la scheda tecnica della marca specifica dell\'elettrodo e la Specifica di Procedura di Saldatura (WPS) qualificata.',
+      theoryTableCaption: 'Densità di corrente tipica per tipo di rivestimento',
+      theoryTableColCoating: 'Rivestimento / Classe AWS',
+      theoryTableColDensity: 'Densità di corrente (K, A/mm)',
+      theoryTableColRationale: 'Motivazione metallurgica',
+      theoryTableRows: `
+        <tr><td>Rutilo (E6013)</td><td>K ≈ 28</td><td>Scoria a rapida solidificazione e bassa resistenza; la minore densità limita gli spruzzi ed evita il surriscaldamento del rivestimento; preferito per lamiere sottili e lavoro in tutte le posizioni.</td></tr>
+        <tr><td>Basso idrogeno / basico (E7018)</td><td>K ≈ 35</td><td>Il rivestimento basico denso (CaCO₃-CaF₂) tollera correnti più elevate, producendo il bagno fluido e il metallo d'apporto a basso idrogeno necessari per acciai ad alta resistenza sensibili alla cricca.</td></tr>
+        <tr><td>Cellulosico (E6010)</td><td>K ≈ 30</td><td>L'alto contenuto di cellulosa genera un arco energico e fortemente penetrante a corrente moderata, tradizionalmente usato per le passate di radice negli oleodotti.</td></tr>
+        <tr><td>Ossido di ferro (E6027)</td><td>K ≈ 32</td><td>Il rivestimento con polvere di ferro aumenta l'efficienza di deposito, consentendo una maggiore velocità di avanzamento nella saldatura ad angolo in piano e in orizzontale.</td></tr>
+      `,
+      theoryPositionTitle: 'Fattore di posizione',
+      theoryPositionBody: 'La saldatura fuori posizione (verticale, in soffitto) riduce la capacità del saldatore di sostenere un bagno ampio e fluido contro la gravità. La pratica delle procedure di saldatura (secondo AWS D1.1 e API 1104) richiede quindi una corrente minore al di fuori della posizione piana — tipicamente 5–15% per orizzontale/verticale e fino al 15–20% per il soffitto — che questa calcolatrice applica come moltiplicatore sul valore base della posizione piana.',
+      theoryThicknessTitle: 'Compatibilità con lo spessore della lamiera',
+      theoryThicknessBody: 'La verifica del rischio di perforazione confronta lo spessore della lamiera con il diametro dell\'elettrodo usando un\'euristica di 0,8×: al di sotto di questo rapporto, l\'apporto termico per unità di volume del metallo base supera quanto una sezione sottile può dissipare, con rischio di perforazione. Al di sopra di circa 4 volte il diametro, la fusione in una singola passata diventa incompleta ed è necessaria una cianfrinatura con più passate per ottenere la piena penetrazione. Questi rapporti sono regole pratiche semplificate, non sostituiscono una WPS qualificata.',
+      theoryRefsTitle: 'Riferimenti',
+      theoryRefsList: `
+        <li>American Welding Society, <em>AWS D1.1/D1.1M Structural Welding Code — Steel</em>.</li>
+        <li>American Welding Society, <em>Welding Handbook</em>, 9ª ed., Vol. 2: Welding Processes.</li>
+        <li>Lincoln Electric, <em>The Procedure Handbook of Arc Welding</em>.</li>
+        <li>Cary, H. B. &amp; Helzer, S. C., <em>Modern Welding Technology</em>, 6ª ed., Pearson.</li>
+        <li>API 1104, <em>Welding of Pipelines and Related Facilities</em>.</li>
+        <li>Schede tecniche dei produttori per elettrodi rivestiti classificati AWS (ad es. ESAB, Lincoln Electric, Böhler).</li>
+      `,
+      theoryDisclaimer: 'Solo a scopo educativo — non sostituisce una Specifica di Procedura di Saldatura (WPS) qualificata né la scheda tecnica del produttore dell\'elettrodo.'
     }
   };
 
   // detect browser language, default to English
-  let currentLang = (navigator.language || navigator.userLanguage || 'en').toLowerCase().startsWith('pt') ? 'pt' : 'en';
+  const supportedLangs = ['pt', 'en', 'es', 'fr', 'de', 'it'];
+  const browserLangPrefix = (navigator.language || navigator.userLanguage || 'en').toLowerCase().slice(0, 2);
+  let currentLang = supportedLangs.includes(browserLangPrefix) ? browserLangPrefix : 'en';
+
+  const htmlLangByCode = { pt: 'pt-BR', en: 'en', es: 'es', fr: 'fr', de: 'de', it: 'it' };
 
   function applyLanguage(lang){
     currentLang = lang;
-    document.documentElement.lang = (lang === 'pt') ? 'pt-BR' : 'en';
+    document.documentElement.lang = htmlLangByCode[lang];
     document.querySelectorAll('[data-i18n]').forEach(el => {
       const key = el.getAttribute('data-i18n');
       if (dict[lang][key] !== undefined) el.innerHTML = dict[lang][key];
     });
     document.title = dict[lang].pageTitle;
     thicknessEl.placeholder = dict[lang].placeholderThickness;
-    langBtns.forEach(b => {
-      const isActive = b.dataset.lang === lang;
-      b.classList.toggle('active', isActive);
-      b.setAttribute('aria-pressed', String(isActive));
-    });
+    langSwitchEl.value = lang;
     calculate();
   }
 
-  langBtns.forEach(btn => {
-    btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
-  });
+  langSwitchEl.addEventListener('change', () => applyLanguage(langSwitchEl.value));
 
   function selectPosition(btn){
     positionBtns.forEach(b => {
@@ -940,7 +1212,7 @@
 
   // format a number using the current language's decimal separator
   function formatNumber(n){
-    return currentLang === 'pt' ? String(n).replace('.', ',') : String(n);
+    return String(n).replace('.', dict[currentLang].decimalSeparator);
   }
 
   function calculate(){
