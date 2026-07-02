@@ -365,21 +365,28 @@
   .note--info .icon{ background: var(--arc); color: #1a1100; }
 
   .lang-switch{
-    display:flex;
+    display:block;
     border: 1px solid var(--steel-700);
+    background: var(--steel-800);
+    color: var(--arc);
     font-family:'JetBrains Mono', monospace;
-  }
-  .lang-switch button{
-    background: var(--plate);
-    border:none;
-    color: var(--steel-600);
     font-size: 10.5px;
     letter-spacing: 1px;
-    padding: 6px 12px;
+    padding: 6px 28px 6px 12px;
     cursor:pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--arc) 50%),
+      linear-gradient(135deg, var(--arc) 50%, transparent 50%);
+    background-position: calc(100% - 16px) center, calc(100% - 11px) center;
+    background-size: 5px 5px, 5px 5px;
+    background-repeat: no-repeat;
   }
-  .lang-switch button:first-child{ border-right: 1px solid var(--steel-700); }
-  .lang-switch button.active{ color: var(--arc); background: var(--steel-800); }
+  .lang-switch option{
+    background: var(--plate);
+    color: var(--steel-600);
+  }
 
   footer{
     margin-top: 36px;
@@ -421,7 +428,6 @@
   select:focus-visible,
   input[type=number]:focus-visible,
   .segmented button:focus-visible,
-  .lang-switch button:focus-visible,
   summary:focus-visible{
     outline: 2px solid var(--arc-bright);
     outline-offset: 2px;
@@ -571,10 +577,14 @@
       <div class="subtitle" data-i18n="subtitle">Estimate welding current from electrode diameter, AWS class, and position. Reference values — always fine-tune by watching the weld pool.</div>
     </div>
     <div style="display:flex; flex-direction:column; align-items:flex-end; gap:10px;">
-      <div class="lang-switch" id="langSwitch" role="group" aria-label="Language / Idioma">
-        <button type="button" data-lang="pt" aria-pressed="false">PT</button>
-        <button type="button" data-lang="en" aria-pressed="true">EN</button>
-      </div>
+      <select class="lang-switch" id="langSwitch" aria-label="Language / Idioma">
+        <option value="pt">PT — Português</option>
+        <option value="en" selected>EN — English</option>
+        <option value="es">ES — Español</option>
+        <option value="fr">FR — Français</option>
+        <option value="de">DE — Deutsch</option>
+        <option value="it">IT — Italiano</option>
+      </select>
       <div class="plate-tag">I = K × Ø(mm)</div>
     </div>
   </header>
@@ -736,7 +746,7 @@
   const alertBoxEl = document.getElementById('alertBox');
   const alertIconEl = document.getElementById('alertIcon');
   const alertTextEl = document.getElementById('alertText');
-  const langBtns = document.querySelectorAll('#langSwitch button');
+  const langSwitchEl = document.getElementById('langSwitch');
 
   let positionMultiplier = 1.0;
 
@@ -1149,28 +1159,26 @@
   };
 
   // detect browser language, default to English
-  let currentLang = (navigator.language || navigator.userLanguage || 'en').toLowerCase().startsWith('pt') ? 'pt' : 'en';
+  const supportedLangs = ['pt', 'en', 'es', 'fr', 'de', 'it'];
+  const browserLangPrefix = (navigator.language || navigator.userLanguage || 'en').toLowerCase().slice(0, 2);
+  let currentLang = supportedLangs.includes(browserLangPrefix) ? browserLangPrefix : 'en';
+
+  const htmlLangByCode = { pt: 'pt-BR', en: 'en', es: 'es', fr: 'fr', de: 'de', it: 'it' };
 
   function applyLanguage(lang){
     currentLang = lang;
-    document.documentElement.lang = (lang === 'pt') ? 'pt-BR' : 'en';
+    document.documentElement.lang = htmlLangByCode[lang];
     document.querySelectorAll('[data-i18n]').forEach(el => {
       const key = el.getAttribute('data-i18n');
       if (dict[lang][key] !== undefined) el.innerHTML = dict[lang][key];
     });
     document.title = dict[lang].pageTitle;
     thicknessEl.placeholder = dict[lang].placeholderThickness;
-    langBtns.forEach(b => {
-      const isActive = b.dataset.lang === lang;
-      b.classList.toggle('active', isActive);
-      b.setAttribute('aria-pressed', String(isActive));
-    });
+    langSwitchEl.value = lang;
     calculate();
   }
 
-  langBtns.forEach(btn => {
-    btn.addEventListener('click', () => applyLanguage(btn.dataset.lang));
-  });
+  langSwitchEl.addEventListener('change', () => applyLanguage(langSwitchEl.value));
 
   function selectPosition(btn){
     positionBtns.forEach(b => {
@@ -1204,7 +1212,7 @@
 
   // format a number using the current language's decimal separator
   function formatNumber(n){
-    return currentLang === 'pt' ? String(n).replace('.', ',') : String(n);
+    return String(n).replace('.', dict[currentLang].decimalSeparator);
   }
 
   function calculate(){
